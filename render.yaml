@@ -1,9 +1,10 @@
+
 services:
   - type: web
     name: encuentraloja
     runtime: python
     buildCommand: pip install -r requirements.txt && python manage.py collectstatic --noinput
-    startCommand: python manage.py migrate --noinput && python manage.py ensure_categories && python manage.py ensure_roles && gunicorn encuentraloja.wsgi:application
+    startCommand: python manage.py migrate --noinput && python manage.py ensure_categories && python manage.py ensure_roles && gunicorn encuentraloja.wsgi:application --bind 0.0.0.0:$PORT
     envVars:
       - key: DEBUG
         value: "False"
