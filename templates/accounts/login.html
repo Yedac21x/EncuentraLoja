@@ -39,7 +39,7 @@
                 </div>
                 {% endif %}
 
-                <form method="post" novalidate>
+                <form id="loginForm" method="post" novalidate>
                     {% csrf_token %}
                     {% if next %}<input type="hidden" name="next" value="{{ next }}">{% endif %}
 
@@ -89,6 +89,48 @@
                         <a href="{% url 'accounts:register' %}" class="fw-semibold text-primary">Crear cuenta de estudiante</a>
                     </div>
                 </form>
+
+                <!-- Acceso rápido por rol para evaluación y pruebas -->
+                <div class="mt-4 pt-4 border-top">
+                    <div class="d-flex align-items-center justify-content-between mb-2">
+                        <span class="small fw-bold text-uppercase text-primary">
+                            <i class="bi bi-people-fill me-1"></i>Acceso rápido por roles
+                        </span>
+                        <span class="badge bg-light text-muted border">1 clic</span>
+                    </div>
+                    <div class="d-grid gap-2">
+                        <div class="p-2 rounded-3 bg-light border d-flex justify-content-between align-items-center gap-2">
+                            <div class="small lh-sm">
+                                <div class="fw-bold text-dark"><i class="bi bi-shield-lock text-primary me-1"></i>Administrador</div>
+                                <span class="text-muted">Usuario: <code>admin_loja</code> · Clave: <code>AdminLoja2026!</code></span>
+                            </div>
+                            <div class="d-flex gap-1 flex-shrink-0">
+                                <button type="button" class="btn btn-sm btn-outline-secondary" data-fill-user="admin_loja" data-fill-pass="AdminLoja2026!" title="Rellenar datos">Rellenar</button>
+                                <button type="button" class="btn btn-sm btn-electric" data-quick-login-user="admin_loja" data-quick-login-pass="AdminLoja2026!">Entrar</button>
+                            </div>
+                        </div>
+                        <div class="p-2 rounded-3 bg-light border d-flex justify-content-between align-items-center gap-2">
+                            <div class="small lh-sm">
+                                <div class="fw-bold text-dark"><i class="bi bi-person-badge text-info me-1"></i>Personal Institucional</div>
+                                <span class="text-muted">Usuario: <code>personal_loja</code> · Clave: <code>PersonalLoja2026!</code></span>
+                            </div>
+                            <div class="d-flex gap-1 flex-shrink-0">
+                                <button type="button" class="btn btn-sm btn-outline-secondary" data-fill-user="personal_loja" data-fill-pass="PersonalLoja2026!" title="Rellenar datos">Rellenar</button>
+                                <button type="button" class="btn btn-sm btn-electric" data-quick-login-user="personal_loja" data-quick-login-pass="PersonalLoja2026!">Entrar</button>
+                            </div>
+                        </div>
+                        <div class="p-2 rounded-3 bg-light border d-flex justify-content-between align-items-center gap-2">
+                            <div class="small lh-sm">
+                                <div class="fw-bold text-dark"><i class="bi bi-mortarboard text-success me-1"></i>Estudiante</div>
+                                <span class="text-muted">Usuario: <code>estudiante_loja</code> · Clave: <code>EstudianteLoja2026!</code></span>
+                            </div>
+                            <div class="d-flex gap-1 flex-shrink-0">
+                                <button type="button" class="btn btn-sm btn-outline-secondary" data-fill-user="estudiante_loja" data-fill-pass="EstudianteLoja2026!" title="Rellenar datos">Rellenar</button>
+                                <button type="button" class="btn btn-sm btn-electric" data-quick-login-user="estudiante_loja" data-quick-login-pass="EstudianteLoja2026!">Entrar</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
             </div>
         </div>
     </div>
