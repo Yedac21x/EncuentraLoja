@@ -35,7 +35,14 @@ def login_view(request):
     if request.user.is_authenticated:
         return redirect(_get_dashboard_url_for_user(request.user))
 
-    form = LoginForm(request=request, data=request.POST or None)
+    initial_data = None
+    if request.method == "GET":
+        initial_data = {
+            "username_or_email": "admin_loja",
+            "password": "AdminLoja2026!",
+        }
+
+    form = LoginForm(request=request, data=request.POST or None, initial=initial_data)
     next_url = request.POST.get("next") or request.GET.get("next", "")
 
     if request.method == "POST" and form.is_valid():

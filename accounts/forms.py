@@ -21,6 +21,7 @@ class LoginForm(forms.Form):
     password = forms.CharField(
         label="Contraseña",
         widget=forms.PasswordInput(
+            render_value=True,
             attrs={
                 "class": "form-control form-control-lg",
                 "placeholder": "Ingresa tu contraseña",

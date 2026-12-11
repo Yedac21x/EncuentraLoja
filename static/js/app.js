@@ -58,27 +58,4 @@ document.addEventListener("DOMContentLoaded", () => {
             reader.readAsDataURL(file);
         });
     }
-
-    // 4. Acceso rápido por rol en la pantalla de inicio de sesión
-    const loginForm = document.getElementById("loginForm");
-    const userInput = document.getElementById("id_username_or_email");
-    const passInput = document.getElementById("id_login_password");
-
-    if (loginForm && userInput && passInput) {
-        document.querySelectorAll("[data-fill-user]").forEach((btn) => {
-            btn.addEventListener("click", () => {
-                userInput.value = btn.getAttribute("data-fill-user") || "";
-                passInput.value = btn.getAttribute("data-fill-pass") || "";
-                userInput.focus();
-            });
-        });
-
-        document.querySelectorAll("[data-quick-login-user]").forEach((btn) => {
-            btn.addEventListener("click", () => {
-                userInput.value = btn.getAttribute("data-quick-login-user") || "";
-                passInput.value = btn.getAttribute("data-quick-login-pass") || "";
-                loginForm.submit();
-            });
-        });
-    }
 });
