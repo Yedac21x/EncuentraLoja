@@ -1,5 +1,3 @@
-import os
-
 from django.contrib.auth import get_user_model
 from django.core.management.base import BaseCommand
 from django.db.models import Q
@@ -8,14 +6,14 @@ User = get_user_model()
 
 
 class Command(BaseCommand):
-    help = "Crea cuentas iniciales para los 3 roles (Administrador, Personal Institucional y Estudiante) si no existen."
+    help = "Crea o actualiza cuentas iniciales para los 3 roles (Administrador, Personal Institucional y Estudiante)."
 
     def handle(self, *args, **options):
         accounts_spec = [
             {
-                "username": os.environ.get("INITIAL_ADMIN_USER", "admin_loja"),
-                "email": os.environ.get("INITIAL_ADMIN_EMAIL", "admin@encuentraloja.edu.ec"),
-                "password": os.environ.get("INITIAL_ADMIN_PASSWORD", "AdminLoja2026!"),
+                "username": "admin_loja",
+                "email": "admin@encuentraloja.edu.ec",
+                "password": "AdminLoja2026!",
                 "first_name": "Administrador",
                 "last_name": "Institucional",
                 "role": User.Role.ADMIN,
@@ -24,9 +22,9 @@ class Command(BaseCommand):
                 "department": "Dirección General",
             },
             {
-                "username": os.environ.get("INITIAL_STAFF_USER", "personal_loja"),
-                "email": os.environ.get("INITIAL_STAFF_EMAIL", "personal@encuentraloja.edu.ec"),
-                "password": os.environ.get("INITIAL_STAFF_PASSWORD", "PersonalLoja2026!"),
+                "username": "personal_loja",
+                "email": "personal@encuentraloja.edu.ec",
+                "password": "PersonalLoja2026!",
                 "first_name": "Lucía",
                 "last_name": "Personal",
                 "role": User.Role.STAFF,
@@ -35,9 +33,9 @@ class Command(BaseCommand):
                 "department": "Bienestar Estudiantil",
             },
             {
-                "username": os.environ.get("INITIAL_STUDENT_USER", "estudiante_loja"),
-                "email": os.environ.get("INITIAL_STUDENT_EMAIL", "estudiante@encuentraloja.edu.ec"),
-                "password": os.environ.get("INITIAL_STUDENT_PASSWORD", "EstudianteLoja2026!"),
+                "username": "estudiante_loja",
+                "email": "estudiante@encuentraloja.edu.ec",
+                "password": "EstudianteLoja2026!",
                 "first_name": "Carlos",
                 "last_name": "Estudiante",
                 "role": User.Role.STUDENT,
@@ -48,6 +46,7 @@ class Command(BaseCommand):
         ]
 
         created_count = 0
+        updated_count = 0
         for spec in accounts_spec:
             user = User.objects.filter(
                 Q(username__iexact=spec["username"]) | Q(email__iexact=spec["email"])
@@ -67,7 +66,19 @@ class Command(BaseCommand):
                 user.set_password(spec["password"])
                 user.save()
                 created_count += 1
+            else:
+                user.username = spec["username"]
+                user.email = spec["email"]
+                user.role = spec["role"]
+                user.is_staff = spec["is_staff"]
+                user.is_superuser = spec["is_superuser"]
+                user.is_active = True
+                user.set_password(spec["password"])
+                user.save()
+                updated_count += 1
 
         self.stdout.write(
-            self.style.SUCCESS(f"Roles iniciales verificados. Cuentas nuevas creadas: {created_count}.")
+            self.style.SUCCESS(
+                f"Roles iniciales verificados. Creadas: {created_count}, Actualizadas: {updated_count}."
+            )
         )
