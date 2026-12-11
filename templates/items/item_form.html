@@ -1,4 +1,5 @@
-{% extends "dashboard_base.html" %}
+﻿{% extends "dashboard_base.html" %}
+{% load static %}
 {% block title %}{% if is_edit %}Editar Publicación{% else %}Publicar Objeto{% endif %} — EncuentraLoja{% endblock %}
 {% block page_heading %}{% if is_edit %}Editar Publicación{% else %}Publicar Objeto Perdido o Encontrado{% endif %}{% endblock %}
 
@@ -49,15 +50,39 @@
                         {{ form.description }}
                         {% for e in form.description.errors %}<div class="text-danger small mt-1">{{ e }}</div>{% endfor %}
                     </div>
+
                     <div class="col-md-6">
                         <label class="form-label small fw-semibold" for="id_photo">{{ form.photo.label }}</label>
+                        <div class="d-flex flex-wrap gap-2 mb-2">
+                            <button type="button" id="btnGalleryPhoto" class="btn btn-outline-primary btn-sm">
+                                <i class="bi bi-images me-1"></i>Elegir de galería
+                            </button>
+                            <button type="button" id="btnCameraPhoto" class="btn btn-outline-dark btn-sm">
+                                <i class="bi bi-camera-fill me-1"></i>Tomar foto
+                            </button>
+                        </div>
                         {{ form.photo }}
+                        <input type="file" id="mobileCameraInput" accept="image/*" capture="environment" class="d-none">
                         <div class="form-text small">Formatos JPG, PNG o WEBP (máximo 5 MB).</div>
                         {% for e in form.photo.errors %}<div class="text-danger small mt-1">{{ e }}</div>{% endfor %}
+
+                        <div id="webcamBox" class="mt-2 p-2 border rounded bg-light d-none">
+                            <video id="webcamVideo" autoplay playsinline class="w-100 rounded mb-2" style="max-height: 220px; object-fit: cover;"></video>
+                            <div class="d-flex gap-2">
+                                <button type="button" id="btnCaptureWebcam" class="btn btn-success btn-sm flex-grow-1">
+                                    <i class="bi bi-camera me-1"></i>Capturar foto
+                                </button>
+                                <button type="button" id="btnCloseWebcam" class="btn btn-outline-secondary btn-sm">
+                                    Cancelar
+                                </button>
+                            </div>
+                        </div>
+
                         <div id="photoPreviewContainer" class="mt-2 {% if not item or not item.photo %}d-none{% endif %}">
                             <img id="photoPreviewImg" src="{% if item and item.photo %}{{ item.photo.url }}{% endif %}" alt="Vista previa" class="img-thumbnail" style="max-height: 150px;">
                         </div>
                     </div>
+
                     <div class="col-md-6">
                         <label class="form-label small fw-semibold" for="{{ form.extra_photos.id_for_label }}">{{ form.extra_photos.label }}</label>
                         {{ form.extra_photos }}
@@ -107,4 +132,5 @@
         </div>
     </div>
 </div>
+<script src="{% static 'js/camera_upload.js' %}"></script>
 {% endblock %}
