@@ -1,0 +1,50 @@
+{% extends "dashboard_base.html" %}
+{% block title %}Historial de Entregas — EncuentraLoja{% endblock %}
+{% block page_heading %}Historial de Entregas y Recuperaciones{% endblock %}
+
+{% block content %}
+<div class="el-card p-3 mb-4">
+    <form method="get" class="row g-2 align-items-end">
+        <div class="col-md-9">
+            <label class="form-label small fw-semibold">Buscar en historial</label>
+            <input type="text" name="q" value="{{ query }}" class="form-control" placeholder="Nombre del objeto, receptor o documento...">
+        </div>
+        <div class="col-md-3">
+            <button type="submit" class="btn btn-electric w-100">Buscar</button>
+        </div>
+    </form>
+</div>
+
+<div class="el-card p-4">
+    <div class="table-responsive">
+        <table class="table table-hover align-middle small mb-0">
+            <thead class="table-light">
+                <tr>
+                    <th>Objeto</th>
+                    <th>Categoría</th>
+                    <th>Retirado por</th>
+                    <th>Documento</th>
+                    <th>Estado final</th>
+                    <th>Personal responsable</th>
+                    <th>Fecha</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for d in deliveries %}
+                <tr>
+                    <td class="fw-semibold"><a href="{% url 'items:detail' d.item.pk %}" class="text-dark">{{ d.item.title }}</a></td>
+                    <td>{{ d.item.category.name }}</td>
+                    <td>{{ d.recipient_name }}</td>
+                    <td>{{ d.recipient_document }}</td>
+                    <td><span class="badge bg-success">{{ d.get_final_status_display }}</span></td>
+                    <td>{{ d.delivered_by.display_name }}</td>
+                    <td>{{ d.delivered_at|date:"d/m/Y H:i" }}</td>
+                </tr>
+                {% empty %}
+                <tr><td colspan="7" class="text-center text-muted py-4">No existen entregas registradas todavía.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

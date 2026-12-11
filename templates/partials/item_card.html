@@ -1,0 +1,41 @@
+<div class="card el-card el-card-hover h-100 border-0">
+    <div class="item-card-img-wrap">
+        {% if item.photo %}
+            <img src="{{ item.photo.url }}" alt="{{ item.title }}">
+        {% else %}
+            <div class="item-card-placeholder">
+                <i class="bi {{ item.category.icon|default:'bi-box-seam' }} fs-1 mb-2 text-primary opacity-50"></i>
+                <span class="small fw-medium">Sin fotografía</span>
+            </div>
+        {% endif %}
+        <span class="badge position-absolute top-0 start-0 m-3 rounded-pill px-3 py-2 {% if item.publication_type == 'LOST' %}badge-type-lost{% else %}badge-type-found{% endif %}">
+            <i class="bi {% if item.publication_type == 'LOST' %}bi-search{% else %}bi-check2-circle{% endif %} me-1"></i>
+            {{ item.get_publication_type_display }}
+        </span>
+        {% if item.is_verified %}
+        <span class="badge bg-primary position-absolute top-0 end-0 m-3 rounded-pill px-2 py-1" title="Verificado por personal institucional">
+            <i class="bi bi-patch-check-fill me-1"></i>Verificado
+        </span>
+        {% endif %}
+    </div>
+    <div class="card-body d-flex flex-column p-3">
+        <div class="d-flex justify-content-between align-items-center gap-2 mb-2">
+            <span class="badge bg-light text-dark border small">
+                <i class="bi {{ item.category.icon|default:'bi-tag' }} me-1 text-primary"></i>{{ item.category.name }}
+            </span>
+            <span class="badge {{ item.status_badge_class }} rounded-pill">{{ item.get_status_display }}</span>
+        </div>
+        <h5 class="card-title fw-bold mb-1 text-dark">
+            <a href="{% url 'items:detail' item.pk %}" class="text-dark stretched-link">{{ item.title }}</a>
+        </h5>
+        <p class="card-text text-muted small mb-3 flex-grow-1">{{ item.description|truncatewords:16 }}</p>
+        <div class="border-top pt-2 mt-auto d-flex justify-content-between align-items-center small text-muted">
+            <span class="text-truncate me-2" title="{{ item.location }}">
+                <i class="bi bi-geo-alt text-primary me-1"></i>{{ item.location|truncatechars:22 }}
+            </span>
+            <span class="flex-shrink-0">
+                <i class="bi bi-calendar3 me-1"></i>{{ item.incident_date|date:"d/m/Y" }}
+            </span>
+        </div>
+    </div>
+</div>

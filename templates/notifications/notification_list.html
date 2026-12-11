@@ -1,0 +1,41 @@
+{% extends "dashboard_base.html" %}
+{% block title %}Notificaciones — EncuentraLoja{% endblock %}
+{% block page_heading %}Mis Notificaciones{% endblock %}
+
+{% block content %}
+<div class="el-card p-4">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h2 class="h5 fw-bold mb-0">Centro de Notificaciones</h2>
+        {% if unread_notifications_count > 0 %}
+        <form method="post" action="{% url 'notifications:mark_all_read' %}">
+            {% csrf_token %}
+            <button type="submit" class="btn btn-sm btn-outline-primary">
+                <i class="bi bi-check2-all me-1"></i>Marcar todas como leídas
+            </button>
+        </form>
+        {% endif %}
+    </div>
+
+    <div class="list-group list-group-flush">
+        {% for n in notifications %}
+        <a href="{% url 'notifications:mark_read' n.pk %}" class="list-group-item list-group-item-action rounded-3 mb-2 border {% if not n.is_read %}bg-primary-subtle bg-opacity-25 border-primary border-opacity-25{% endif %}">
+            <div class="d-flex justify-content-between align-items-start gap-3">
+                <div class="d-flex align-items-start gap-3">
+                    <i class="bi {{ n.icon_class }} fs-4 mt-1"></i>
+                    <div>
+                        <div class="fw-bold small">{{ n.title }} {% if not n.is_read %}<span class="badge bg-primary ms-1">Nueva</span>{% endif %}</div>
+                        <p class="small text-muted mb-1">{{ n.message }}</p>
+                        <small class="text-secondary">{{ n.created_at|date:"d/m/Y H:i" }}</small>
+                    </div>
+                </div>
+            </div>
+        </a>
+        {% empty %}
+        <div class="text-center text-muted py-5">
+            <i class="bi bi-bell-slash fs-1 opacity-50 d-block mb-2"></i>
+            No tienes notificaciones todavía.
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}

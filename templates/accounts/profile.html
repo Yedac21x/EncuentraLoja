@@ -1,0 +1,137 @@
+{% extends "dashboard_base.html" %}
+{% block title %}Mi Perfil — EncuentraLoja{% endblock %}
+{% block page_heading %}Mi Perfil{% endblock %}
+
+{% block content %}
+<div class="row g-4">
+    <div class="col-lg-5">
+        <div class="el-card p-4 mb-4">
+            <div class="d-flex align-items-center gap-3 mb-4">
+                <div class="stat-icon stat-icon-electric" style="width: 60px; height: 60px;">
+                    <i class="bi bi-person-circle fs-2"></i>
+                </div>
+                <div>
+                    <h2 class="h5 fw-bold mb-0">{{ user.display_name }}</h2>
+                    <div class="text-muted small">@{{ user.username }}</div>
+                    <span class="badge bg-primary mt-1">{{ user.get_role_display }}</span>
+                </div>
+            </div>
+
+            <div class="alert alert-light border small mb-3">
+                <i class="bi bi-shield-check text-primary me-1"></i>
+                Tu rol institucional (<strong>{{ user.get_role_display }}</strong>) es administrado por el sistema y no puede modificarse manualmente.
+            </div>
+
+            <form method="post" novalidate>
+                {% csrf_token %}
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <label class="form-label small fw-semibold">{{ form.first_name.label }}</label>
+                        {{ form.first_name }}
+                        {% for e in form.first_name.errors %}<div class="text-danger small">{{ e }}</div>{% endfor %}
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label small fw-semibold">{{ form.last_name.label }}</label>
+                        {{ form.last_name }}
+                        {% for e in form.last_name.errors %}<div class="text-danger small">{{ e }}</div>{% endfor %}
+                    </div>
+                    <div class="col-12">
+                        <label class="form-label small fw-semibold">{{ form.email.label }}</label>
+                        {{ form.email }}
+                        {% for e in form.email.errors %}<div class="text-danger small">{{ e }}</div>{% endfor %}
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label small fw-semibold">{{ form.phone.label }}</label>
+                        {{ form.phone }}
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label small fw-semibold">{{ form.institutional_id.label }}</label>
+                        {{ form.institutional_id }}
+                    </div>
+                    <div class="col-12">
+                        <label class="form-label small fw-semibold">{{ form.department.label }}</label>
+                        {{ form.department }}
+                    </div>
+                </div>
+                <div class="d-flex flex-wrap gap-2 mt-4">
+                    <button type="submit" class="btn btn-electric">
+                        <i class="bi bi-check2-circle me-1"></i>Guardar cambios
+                    </button>
+                    <a href="{% url 'accounts:password_change' %}" class="btn btn-outline-secondary">
+                        <i class="bi bi-key me-1"></i>Cambiar contraseña
+                    </a>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div class="col-lg-7">
+        <div class="el-card p-4 mb-4">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h3 class="h6 fw-bold mb-0">Mis publicaciones recientes</h3>
+                <a href="{% url 'items:create' %}" class="btn btn-sm btn-electric">+ Publicar</a>
+            </div>
+            <div class="table-responsive">
+                <table class="table table-hover align-middle small mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Objeto</th>
+                            <th>Tipo</th>
+                            <th>Estado</th>
+                            <th></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for item in my_items %}
+                        <tr>
+                            <td class="fw-semibold">{{ item.title }}</td>
+                            <td>{{ item.get_publication_type_display }}</td>
+                            <td><span class="badge {{ item.status_badge_class }}">{{ item.get_status_display }}</span></td>
+                            <td class="text-end">
+                                <a href="{% url 'items:detail' item.pk %}" class="btn btn-sm btn-light border">Ver</a>
+                                <a href="{% url 'items:edit' item.pk %}" class="btn btn-sm btn-outline-primary">Editar</a>
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr><td colspan="4" class="text-center text-muted py-3">Aún no tienes publicaciones.</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <div class="el-card p-4">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h3 class="h6 fw-bold mb-0">Mis solicitudes de recuperación</h3>
+                <a href="{% url 'recovery:my_requests' %}" class="small text-primary">Ver todas</a>
+            </div>
+            <div class="table-responsive">
+                <table class="table table-hover align-middle small mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Objeto</th>
+                            <th>Estado</th>
+                            <th>Fecha</th>
+                            <th></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for req in my_requests %}
+                        <tr>
+                            <td class="fw-semibold">{{ req.item.title }}</td>
+                            <td><span class="badge {{ req.status_badge_class }}">{{ req.get_status_display }}</span></td>
+                            <td>{{ req.created_at|date:"d/m/Y" }}</td>
+                            <td class="text-end">
+                                <a href="{% url 'recovery:detail' req.pk %}" class="btn btn-sm btn-outline-primary">Detalle</a>
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr><td colspan="4" class="text-center text-muted py-3">No has enviado solicitudes todavía.</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

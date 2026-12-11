@@ -1,0 +1,248 @@
+{% extends "dashboard_base.html" %}
+{% block title %}Dashboard Personal Institucional — EncuentraLoja{% endblock %}
+{% block page_heading %}Panel del Personal Institucional{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+    <div>
+        <h2 class="h4 fw-bold mb-1">Gestión de Verificación y Entregas</h2>
+        <p class="text-muted small mb-0">Revisa publicaciones, verifica objetos encontrados, gestiona solicitudes de recuperación y registra entregas oficiales.</p>
+    </div>
+    <div class="d-flex gap-2">
+        <a href="{% url 'recovery:staff_list' %}" class="btn btn-electric btn-sm">
+            <i class="bi bi-inboxes me-1"></i>Todas las solicitudes
+        </a>
+        <a href="{% url 'recovery:delivery_history' %}" class="btn btn-outline-primary btn-sm">
+            <i class="bi bi-box2-heart me-1"></i>Historial de entregas
+        </a>
+    </div>
+</div>
+
+<!-- Tarjetas de estado operativo -->
+<div class="row g-3 mb-4">
+    <div class="col-sm-6 col-lg">
+        <div class="stat-card h-100">
+            <div class="stat-icon stat-icon-warning"><i class="bi bi-eye"></i></div>
+            <div>
+                <div class="h4 fw-bold mb-0">{{ stats.pending_review }}</div>
+                <small class="text-muted">Pendientes revisión</small>
+            </div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-lg">
+        <div class="stat-card h-100">
+            <div class="stat-icon stat-icon-electric"><i class="bi bi-inbox"></i></div>
+            <div>
+                <div class="h4 fw-bold mb-0">{{ stats.pending_requests }}</div>
+                <small class="text-muted">Solicitudes por revisar</small>
+            </div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-lg">
+        <div class="stat-card h-100">
+            <div class="stat-icon stat-icon-sky"><i class="bi bi-check-circle"></i></div>
+            <div>
+                <div class="h4 fw-bold mb-0">{{ stats.approved_waiting_delivery }}</div>
+                <small class="text-muted">Aprobadas p/ entrega</small>
+            </div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-lg">
+        <div class="stat-card h-100">
+            <div class="stat-icon stat-icon-navy"><i class="bi bi-geo-alt"></i></div>
+            <div>
+                <div class="h4 fw-bold mb-0">{{ stats.found_active }}</div>
+                <small class="text-muted">Encontrados activos</small>
+            </div>
+        </div>
+    </div>
+    <div class="col-sm-12 col-lg">
+        <div class="stat-card h-100">
+            <div class="stat-icon stat-icon-success"><i class="bi bi-box2-heart-fill"></i></div>
+            <div>
+                <div class="h4 fw-bold mb-0">{{ stats.delivered_total }}</div>
+                <small class="text-muted">Entregas registradas</small>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4 mb-4">
+    <!-- Solicitudes de recuperación -->
+    <div class="col-lg-7">
+        <div class="el-card p-4 h-100">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h3 class="h6 fw-bold mb-0">Solicitudes de recuperación</h3>
+                <a href="{% url 'recovery:staff_list' %}" class="small text-primary">Ver todas</a>
+            </div>
+            <div class="table-responsive">
+                <table class="table table-hover align-middle small mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Objeto</th>
+                            <th>Solicitante</th>
+                            <th>Estado</th>
+                            <th class="text-end">Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for req in recovery_requests %}
+                        <tr>
+                            <td>
+                                <a href="{% url 'items:detail' req.item.pk %}" class="fw-semibold text-dark">{{ req.item.title|truncatechars:26 }}</a>
+                                <div class="text-muted" style="font-size: 0.75rem;">{{ req.created_at|date:"d/m/Y H:i" }}</div>
+                            </td>
+                            <td>{{ req.requester.display_name }}</td>
+                            <td><span class="badge {{ req.status_badge_class }}">{{ req.get_status_display }}</span></td>
+                            <td class="text-end">
+                                <div class="d-inline-flex gap-1 flex-wrap justify-content-end">
+                                    <a href="{% url 'recovery:detail' req.pk %}" class="btn btn-sm btn-outline-primary">Revisar</a>
+                                    {% if req.status == 'PENDING' %}
+                                    <form method="post" action="{% url 'recovery:review' req.pk %}" class="d-inline">
+                                        {% csrf_token %}
+                                        <input type="hidden" name="decision" value="APPROVED">
+                                        <button type="submit" class="btn btn-sm btn-success" title="Aprobar">Aprobar</button>
+                                    </form>
+                                    <form method="post" action="{% url 'recovery:review' req.pk %}" class="d-inline">
+                                        {% csrf_token %}
+                                        <input type="hidden" name="decision" value="REJECTED">
+                                        <button type="submit" class="btn btn-sm btn-outline-danger" title="Rechazar">Rechazar</button>
+                                    </form>
+                                    {% elif req.status == 'APPROVED' %}
+                                    <a href="{% url 'recovery:deliver_request' req.pk %}" class="btn btn-sm btn-electric">Registrar entrega</a>
+                                    {% endif %}
+                                </div>
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr><td colspan="4" class="text-center text-muted py-3">No hay solicitudes pendientes o aprobadas.</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- Objetos pendientes de revisión / verificación -->
+    <div class="col-lg-5">
+        <div class="el-card p-4 h-100">
+            <h3 class="h6 fw-bold mb-3">Objetos por revisar / verificar</h3>
+            <div class="list-group list-group-flush">
+                {% for item in pending_review_items %}
+                <div class="list-group-item px-0 d-flex justify-content-between align-items-center gap-2">
+                    <div class="min-w-0">
+                        <a href="{% url 'items:detail' item.pk %}" class="fw-semibold text-dark d-block text-truncate">{{ item.title }}</a>
+                        <small class="text-muted">{{ item.get_publication_type_display }} · {{ item.location|truncatechars:24 }}</small>
+                    </div>
+                    <div class="d-flex gap-1 flex-shrink-0">
+                        {% if not item.is_verified %}
+                        <form method="post" action="{% url 'items:verify' item.pk %}">
+                            {% csrf_token %}
+                            <button type="submit" class="btn btn-sm btn-outline-success">Verificar</button>
+                        </form>
+                        {% endif %}
+                        <a href="{% url 'items:detail' item.pk %}" class="btn btn-sm btn-light border">Ver</a>
+                    </div>
+                </div>
+                {% empty %}
+                <p class="text-muted small mb-0 py-2">No hay objetos pendientes de verificación.</p>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Objetos encontrados activos & Reportes de hallazgo -->
+<div class="row g-4 mb-4">
+    <div class="col-lg-6">
+        <div class="el-card p-4 h-100">
+            <h3 class="h6 fw-bold mb-3">Objetos encontrados en custodia</h3>
+            <div class="table-responsive">
+                <table class="table table-hover align-middle small mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Objeto</th>
+                            <th>Estado</th>
+                            <th class="text-end">Acción</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for item in found_items %}
+                        <tr>
+                            <td>
+                                <a href="{% url 'items:detail' item.pk %}" class="fw-semibold text-dark">{{ item.title|truncatechars:26 }}</a>
+                                <div class="text-muted" style="font-size: 0.74rem;">{{ item.location|truncatechars:26 }}</div>
+                            </td>
+                            <td>
+                                <span class="badge {{ item.status_badge_class }}">{{ item.get_status_display }}</span>
+                                {% if item.is_verified %}<span class="badge bg-primary-subtle text-primary">Verificado</span>{% endif %}
+                            </td>
+                            <td class="text-end">
+                                <a href="{% url 'recovery:deliver_item' item.pk %}" class="btn btn-sm btn-electric">Entregar</a>
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr><td colspan="3" class="text-center text-muted py-3">Sin objetos encontrados activos.</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-6">
+        <div class="el-card p-4 h-100">
+            <h3 class="h6 fw-bold mb-3">Reportes de hallazgos recientes</h3>
+            <div class="list-group list-group-flush">
+                {% for rep in found_reports %}
+                <div class="list-group-item px-0">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <a href="{% url 'items:detail' rep.item.pk %}" class="fw-semibold text-dark">{{ rep.item.title }}</a>
+                        <small class="text-muted">{{ rep.found_date|date:"d/m/Y" }}</small>
+                    </div>
+                    <div class="small text-muted">Reportado por {{ rep.reporter.display_name }} en {{ rep.found_location }}</div>
+                </div>
+                {% empty %}
+                <p class="text-muted small mb-0 py-2">No hay reportes de hallazgo pendientes.</p>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Historial de entregas -->
+<div class="el-card p-4">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h3 class="h6 fw-bold mb-0">Últimas entregas y recuperaciones registradas</h3>
+        <a href="{% url 'recovery:delivery_history' %}" class="small text-primary">Ver historial completo</a>
+    </div>
+    <div class="table-responsive">
+        <table class="table table-hover align-middle small mb-0">
+            <thead class="table-light">
+                <tr>
+                    <th>Objeto</th>
+                    <th>Receptor</th>
+                    <th>Documento</th>
+                    <th>Estado final</th>
+                    <th>Entregado por</th>
+                    <th>Fecha</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for d in deliveries %}
+                <tr>
+                    <td class="fw-semibold"><a href="{% url 'items:detail' d.item.pk %}" class="text-dark">{{ d.item.title }}</a></td>
+                    <td>{{ d.recipient_name }}</td>
+                    <td>{{ d.recipient_document }}</td>
+                    <td><span class="badge bg-success">{{ d.get_final_status_display }}</span></td>
+                    <td>{{ d.delivered_by.display_name }}</td>
+                    <td>{{ d.delivered_at|date:"d/m/Y H:i" }}</td>
+                </tr>
+                {% empty %}
+                <tr><td colspan="6" class="text-center text-muted py-3">Aún no se han registrado entregas.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

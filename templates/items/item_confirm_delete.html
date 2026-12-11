@@ -1,0 +1,20 @@
+{% extends "dashboard_base.html" %}
+{% block title %}Eliminar Publicación — EncuentraLoja{% endblock %}
+{% block page_heading %}Confirmar Eliminación{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-7 col-lg-6">
+        <div class="el-card p-4 p-md-5 text-center">
+            <div class="stat-icon stat-icon-danger mx-auto mb-3"><i class="bi bi-trash3-fill"></i></div>
+            <h2 class="h5 fw-bold mb-2">¿Eliminar "{{ item.title }}"?</h2>
+            <p class="text-muted small mb-4">Esta acción eliminará la publicación y todas sus fotografías y solicitudes asociadas de forma permanente.</p>
+            <form method="post" class="d-flex justify-content-center gap-2">
+                {% csrf_token %}
+                <a href="{% url 'items:detail' item.pk %}" class="btn btn-outline-secondary">Cancelar</a>
+                <button type="submit" class="btn btn-danger">Sí, eliminar publicación</button>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

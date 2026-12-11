@@ -1,0 +1,37 @@
+from functools import wraps
+
+from django.contrib.auth.decorators import login_required
+from django.core.exceptions import PermissionDenied
+
+from .models import User
+
+
+def role_required(*allowed_roles):
+    """Restringe una vista a usuarios autenticados cuyo rol pertenezca a allowed_roles."""
+
+    def decorator(view_func):
+        @login_required
+        @wraps(view_func)
+        def _wrapped(request, *args, **kwargs):
+            user = request.user
+            if not user.is_active:
+                raise PermissionDenied("Tu cuenta se encuentra desactivada.")
+            if user.is_superuser or user.role in allowed_roles:
+                return view_func(request, *args, **kwargs)
+            raise PermissionDenied("No tienes permisos para acceder a esta sección.")
+
+        return _wrapped
+
+    return decorator
+
+
+def admin_required(view_func):
+    return role_required(User.Role.ADMIN)(view_func)
+
+
+def staff_or_admin_required(view_func):
+    return role_required(User.Role.STAFF, User.Role.ADMIN)(view_func)
+
+
+def student_required(view_func):
+    return role_required(User.Role.STUDENT)(view_func)

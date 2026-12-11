@@ -1,0 +1,53 @@
+{% extends "dashboard_base.html" %}
+{% block title %}Actividad del Sistema — EncuentraLoja{% endblock %}
+{% block page_heading %}Supervisión de Actividad{% endblock %}
+
+{% block content %}
+<div class="el-card p-4">
+    <h2 class="h5 fw-bold mb-3">Registro cronológico de actividad</h2>
+    <div class="table-responsive">
+        <table class="table table-hover align-middle small mb-0">
+            <thead class="table-light">
+                <tr>
+                    <th>Fecha y hora</th>
+                    <th>Usuario</th>
+                    <th>Acción</th>
+                    <th>Detalle</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for log in page_obj %}
+                <tr>
+                    <td class="text-nowrap">{{ log.created_at|date:"d/m/Y H:i:s" }}</td>
+                    <td class="fw-semibold">{{ log.actor.display_name|default:"Sistema" }}</td>
+                    <td><span class="badge bg-primary-subtle text-primary">{{ log.action }}</span></td>
+                    <td>{{ log.detail }}</td>
+                    <td class="text-end">
+                        {% if log.target_url %}
+                        <a href="{{ log.target_url }}" class="btn btn-sm btn-light border">Ir</a>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% empty %}
+                <tr><td colspan="5" class="text-center text-muted py-4">Sin registros de actividad.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    {% if page_obj.has_other_pages %}
+    <nav class="mt-4">
+        <ul class="pagination pagination-sm justify-content-center mb-0">
+            {% if page_obj.has_previous %}
+            <li class="page-item"><a class="page-link" href="?page={{ page_obj.previous_page_number }}">Anterior</a></li>
+            {% endif %}
+            <li class="page-item disabled"><span class="page-link">Página {{ page_obj.number }} de {{ page_obj.paginator.num_pages }}</span></li>
+            {% if page_obj.has_next %}
+            <li class="page-item"><a class="page-link" href="?page={{ page_obj.next_page_number }}">Siguiente</a></li>
+            {% endif %}
+        </ul>
+    </nav>
+    {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,49 @@
+{% extends "dashboard_base.html" %}
+{% block title %}Reportar Hallazgo — EncuentraLoja{% endblock %}
+{% block page_heading %}Reportar Objeto Encontrado{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <div class="el-card p-4 p-md-5">
+            <div class="alert alert-info small mb-4">
+                Estás reportando que encontraste el objeto perdido: <strong>{{ item.title }}</strong> (publicado por {{ item.author.display_name }}).
+            </div>
+            <form method="post" enctype="multipart/form-data" novalidate>
+                {% csrf_token %}
+                <div class="row g-3">
+                    <div class="col-md-7">
+                        <label class="form-label small fw-semibold">{{ form.found_location.label }}</label>
+                        {{ form.found_location }}
+                        {% for e in form.found_location.errors %}<div class="text-danger small mt-1">{{ e }}</div>{% endfor %}
+                    </div>
+                    <div class="col-md-5">
+                        <label class="form-label small fw-semibold">{{ form.found_date.label }}</label>
+                        {{ form.found_date }}
+                        {% for e in form.found_date.errors %}<div class="text-danger small mt-1">{{ e }}</div>{% endfor %}
+                    </div>
+                    <div class="col-12">
+                        <label class="form-label small fw-semibold">{{ form.contact_info.label }}</label>
+                        {{ form.contact_info }}
+                        {% for e in form.contact_info.errors %}<div class="text-danger small mt-1">{{ e }}</div>{% endfor %}
+                    </div>
+                    <div class="col-12">
+                        <label class="form-label small fw-semibold">{{ form.message.label }}</label>
+                        {{ form.message }}
+                        {% for e in form.message.errors %}<div class="text-danger small mt-1">{{ e }}</div>{% endfor %}
+                    </div>
+                    <div class="col-12">
+                        <label class="form-label small fw-semibold">{{ form.photo.label }}</label>
+                        {{ form.photo }}
+                        {% for e in form.photo.errors %}<div class="text-danger small mt-1">{{ e }}</div>{% endfor %}
+                    </div>
+                </div>
+                <div class="d-flex gap-2 mt-4">
+                    <button type="submit" class="btn btn-success">Enviar reporte de hallazgo</button>
+                    <a href="{% url 'items:detail' item.pk %}" class="btn btn-outline-secondary">Cancelar</a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

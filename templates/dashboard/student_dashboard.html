@@ -1,0 +1,161 @@
+{% extends "dashboard_base.html" %}
+{% block title %}Dashboard Estudiante — EncuentraLoja{% endblock %}
+{% block page_heading %}Panel del Estudiante{% endblock %}
+
+{% block content %}
+<div class="el-card p-4 mb-4 text-white border-0" style="background: linear-gradient(135deg, #0a192f 0%, #1d63ff 100%);">
+    <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3">
+        <div>
+            <span class="badge bg-info text-dark mb-2">Estudiante</span>
+            <h2 class="h4 fw-bold mb-1">¡Hola, {{ user.display_name }}!</h2>
+            <p class="mb-0 opacity-75 small">Gestiona tus reportes de objetos perdidos y encontrados o consulta el estado de tus solicitudes de recuperación.</p>
+        </div>
+        <div class="d-flex flex-wrap gap-2">
+            <a href="{% url 'items:create' %}" class="btn btn-light text-primary fw-bold">
+                <i class="bi bi-plus-circle me-1"></i>Publicar un objeto
+            </a>
+            <a href="{% url 'items:list' %}" class="btn btn-sky-outline">
+                <i class="bi bi-search me-1"></i>Buscar objetos
+            </a>
+        </div>
+    </div>
+</div>
+
+<!-- Tarjetas métricas -->
+<div class="row g-3 mb-4">
+    <div class="col-6 col-lg">
+        <div class="stat-card h-100">
+            <div class="stat-icon stat-icon-electric"><i class="bi bi-megaphone"></i></div>
+            <div>
+                <div class="h4 fw-bold mb-0">{{ stats.my_total_items }}</div>
+                <small class="text-muted">Mis publicaciones</small>
+            </div>
+        </div>
+    </div>
+    <div class="col-6 col-lg">
+        <div class="stat-card h-100">
+            <div class="stat-icon stat-icon-danger"><i class="bi bi-search"></i></div>
+            <div>
+                <div class="h4 fw-bold mb-0">{{ stats.my_lost_items }}</div>
+                <small class="text-muted">Mis perdidos</small>
+            </div>
+        </div>
+    </div>
+    <div class="col-6 col-lg">
+        <div class="stat-card h-100">
+            <div class="stat-icon stat-icon-success"><i class="bi bi-check2-circle"></i></div>
+            <div>
+                <div class="h4 fw-bold mb-0">{{ stats.my_found_items }}</div>
+                <small class="text-muted">Mis encontrados</small>
+            </div>
+        </div>
+    </div>
+    <div class="col-6 col-lg">
+        <div class="stat-card h-100">
+            <div class="stat-icon stat-icon-sky"><i class="bi bi-clipboard-check"></i></div>
+            <div>
+                <div class="h4 fw-bold mb-0">{{ stats.my_total_requests }}</div>
+                <small class="text-muted">Mis solicitudes</small>
+            </div>
+        </div>
+    </div>
+    <div class="col-12 col-lg">
+        <div class="stat-card h-100">
+            <div class="stat-icon stat-icon-warning"><i class="bi bi-hourglass-split"></i></div>
+            <div>
+                <div class="h4 fw-bold mb-0">{{ stats.my_pending_requests }}</div>
+                <small class="text-muted">Solicitudes pendientes</small>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4 mb-4">
+    <!-- Mis publicaciones recientes -->
+    <div class="col-lg-6">
+        <div class="el-card p-4 h-100">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h3 class="h6 fw-bold mb-0">Mis publicaciones</h3>
+                <a href="{% url 'items:create' %}" class="btn btn-sm btn-electric">+ Publicar</a>
+            </div>
+            <div class="table-responsive">
+                <table class="table table-hover align-middle small mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Objeto</th>
+                            <th>Tipo</th>
+                            <th>Estado</th>
+                            <th></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for item in my_recent_items %}
+                        <tr>
+                            <td class="fw-semibold">{{ item.title|truncatechars:26 }}</td>
+                            <td><span class="badge {% if item.publication_type == 'LOST' %}badge-type-lost{% else %}badge-type-found{% endif %}">{{ item.get_publication_type_display }}</span></td>
+                            <td><span class="badge {{ item.status_badge_class }}">{{ item.get_status_display }}</span></td>
+                            <td class="text-end">
+                                <a href="{% url 'items:detail' item.pk %}" class="btn btn-sm btn-light border">Ver</a>
+                                <a href="{% url 'items:edit' item.pk %}" class="btn btn-sm btn-outline-primary">Editar</a>
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr><td colspan="4" class="text-center text-muted py-3">No has publicado objetos todavía.</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- Mis últimas solicitudes y actividad -->
+    <div class="col-lg-6">
+        <div class="el-card p-4 h-100">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h3 class="h6 fw-bold mb-0">Mis últimas actividades y solicitudes</h3>
+                <a href="{% url 'recovery:my_requests' %}" class="small text-primary">Ver solicitudes</a>
+            </div>
+            {% for req in my_recent_requests %}
+            <div class="d-flex justify-content-between align-items-center p-2 rounded-3 bg-light mb-2">
+                <div>
+                    <div class="small fw-semibold">Solicitud: {{ req.item.title }}</div>
+                    <small class="text-muted">{{ req.created_at|date:"d/m/Y H:i" }}</small>
+                </div>
+                <div class="d-flex align-items-center gap-2">
+                    <span class="badge {{ req.status_badge_class }}">{{ req.get_status_display }}</span>
+                    <a href="{% url 'recovery:detail' req.pk %}" class="btn btn-sm btn-outline-primary">Detalle</a>
+                </div>
+            </div>
+            {% endfor %}
+            <hr class="my-3">
+            {% for act in my_activities %}
+            <div class="timeline-item">
+                <span class="timeline-dot"></span>
+                <div class="small fw-semibold">{{ act.action }}</div>
+                <div class="small text-muted">{{ act.detail }}</div>
+                <small class="text-secondary">{{ act.created_at|date:"d/m/Y H:i" }}</small>
+            </div>
+            {% empty %}
+            <p class="text-muted small mb-0">Sin actividades recientes.</p>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+
+<!-- Publicaciones recientes del campus -->
+<div class="el-card p-4">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h3 class="h6 fw-bold mb-0">Publicaciones recientes en la institución</h3>
+        <a href="{% url 'items:list' %}" class="small text-primary">Explorar catálogo completo</a>
+    </div>
+    <div class="row g-3">
+        {% for item in recent_publications %}
+        <div class="col-md-6 col-xl-4">
+            {% include "partials/item_card.html" with item=item %}
+        </div>
+        {% empty %}
+        <div class="col-12 text-center text-muted py-3">Aún no hay publicaciones registradas.</div>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}

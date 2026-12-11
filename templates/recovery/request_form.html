@@ -1,0 +1,54 @@
+{% extends "dashboard_base.html" %}
+{% block title %}Solicitar Recuperación — EncuentraLoja{% endblock %}
+{% block page_heading %}Solicitar Recuperación de Objeto{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <div class="el-card p-4 p-md-5">
+            <div class="d-flex align-items-center gap-3 p-3 rounded-3 bg-light mb-4">
+                {% if item.photo %}
+                <img src="{{ item.photo.url }}" alt="{{ item.title }}" class="rounded" style="width: 68px; height: 68px; object-fit: cover;">
+                {% endif %}
+                <div>
+                    <span class="badge bg-primary-subtle text-primary">{{ item.category.name }}</span>
+                    <h2 class="h5 fw-bold mb-0 mt-1">{{ item.title }}</h2>
+                    <small class="text-muted">{{ item.location }} · {{ item.incident_date|date:"d/m/Y" }}</small>
+                </div>
+            </div>
+
+            <form method="post" enctype="multipart/form-data" novalidate>
+                {% csrf_token %}
+                <div class="mb-3">
+                    <label class="form-label small fw-semibold" for="{{ form.ownership_reason.id_for_label }}">{{ form.ownership_reason.label }}</label>
+                    {{ form.ownership_reason }}
+                    {% for e in form.ownership_reason.errors %}<div class="text-danger small mt-1">{{ e }}</div>{% endfor %}
+                </div>
+                <div class="mb-3">
+                    <label class="form-label small fw-semibold" for="{{ form.identifying_details.id_for_label }}">{{ form.identifying_details.label }}</label>
+                    {{ form.identifying_details }}
+                    {% for e in form.identifying_details.errors %}<div class="text-danger small mt-1">{{ e }}</div>{% endfor %}
+                </div>
+                <div class="row g-3 mb-4">
+                    <div class="col-md-6">
+                        <label class="form-label small fw-semibold" for="{{ form.contact_phone.id_for_label }}">{{ form.contact_phone.label }}</label>
+                        {{ form.contact_phone }}
+                        {% for e in form.contact_phone.errors %}<div class="text-danger small mt-1">{{ e }}</div>{% endfor %}
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label small fw-semibold" for="{{ form.evidence_image.id_for_label }}">{{ form.evidence_image.label }}</label>
+                        {{ form.evidence_image }}
+                        {% for e in form.evidence_image.errors %}<div class="text-danger small mt-1">{{ e }}</div>{% endfor %}
+                    </div>
+                </div>
+                <div class="d-flex gap-2">
+                    <button type="submit" class="btn btn-electric btn-lg">
+                        <i class="bi bi-send me-1"></i>Enviar solicitud
+                    </button>
+                    <a href="{% url 'items:detail' item.pk %}" class="btn btn-outline-secondary btn-lg">Cancelar</a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,102 @@
+{% extends "dashboard_base.html" %}
+{% block title %}Solicitud #{{ req.pk }} — EncuentraLoja{% endblock %}
+{% block page_heading %}Detalle de Solicitud #{{ req.pk }}{% endblock %}
+
+{% block content %}
+<div class="row g-4">
+    <div class="col-lg-7">
+        <div class="el-card p-4 mb-4">
+            <div class="d-flex justify-content-between align-items-start mb-3">
+                <div>
+                    <span class="badge {{ req.status_badge_class }} rounded-pill px-3 py-2 mb-2">{{ req.get_status_display }}</span>
+                    <h2 class="h5 fw-bold mb-1">Objeto: <a href="{% url 'items:detail' req.item.pk %}" class="text-primary">{{ req.item.title }}</a></h2>
+                    <small class="text-muted">Solicitante: {{ req.requester.display_name }} · Contacto: {{ req.contact_phone }}</small>
+                </div>
+            </div>
+
+            <div class="mb-3">
+                <h3 class="h6 fw-bold text-muted text-uppercase small">Argumento de propiedad</h3>
+                <p class="mb-0 bg-light p-3 rounded-3">{{ req.ownership_reason }}</p>
+            </div>
+
+            {% if req.identifying_details %}
+            <div class="mb-3">
+                <h3 class="h6 fw-bold text-muted text-uppercase small">Características identificativas</h3>
+                <p class="mb-0 bg-light p-3 rounded-3">{{ req.identifying_details }}</p>
+            </div>
+            {% endif %}
+
+            {% if req.evidence_image %}
+            <div class="mb-3">
+                <h3 class="h6 fw-bold text-muted text-uppercase small">Imagen de respaldo</h3>
+                <img src="{{ req.evidence_image.url }}" alt="Evidencia" class="img-fluid rounded border" style="max-height: 260px;">
+            </div>
+            {% endif %}
+
+            {% if req.review_notes %}
+            <div class="alert alert-info small mb-0">
+                <strong>Observaciones de revisión ({{ req.reviewed_by.display_name|default:"Personal" }}):</strong> {{ req.review_notes }}
+            </div>
+            {% endif %}
+        </div>
+
+        {% if delivery_record %}
+        <div class="el-card p-4 border-success border-opacity-50">
+            <h3 class="h6 fw-bold text-success mb-3"><i class="bi bi-box2-heart-fill me-1"></i>Acta de entrega registrada</h3>
+            <ul class="list-unstyled small d-grid gap-1 mb-0">
+                <li><strong>Retirado por:</strong> {{ delivery_record.recipient_name }}</li>
+                <li><strong>Documento:</strong> {{ delivery_record.recipient_document }}</li>
+                <li><strong>Estado final:</strong> {{ delivery_record.get_final_status_display }}</li>
+                <li><strong>Entregado por:</strong> {{ delivery_record.delivered_by.display_name }}</li>
+                <li><strong>Fecha:</strong> {{ delivery_record.delivered_at|date:"d/m/Y H:i" }}</li>
+                {% if delivery_record.notes %}<li><strong>Observaciones:</strong> {{ delivery_record.notes }}</li>{% endif %}
+            </ul>
+        </div>
+        {% endif %}
+    </div>
+
+    <div class="col-lg-5">
+        {% if is_staff_or_admin and req.status != 'COMPLETED' %}
+        <div class="el-card p-4 mb-4">
+            <h3 class="h6 fw-bold mb-3">Revisión del Personal Institucional</h3>
+            <form method="post" action="{% url 'recovery:review' req.pk %}">
+                {% csrf_token %}
+                <div class="mb-3">
+                    <label class="form-label small fw-semibold">{{ review_form.decision.label }}</label>
+                    {{ review_form.decision }}
+                </div>
+                <div class="mb-3">
+                    <label class="form-label small fw-semibold">{{ review_form.review_notes.label }}</label>
+                    {{ review_form.review_notes }}
+                </div>
+                <button type="submit" class="btn btn-electric w-100 mb-2">Guardar decisión</button>
+            </form>
+
+            {% if req.status == 'APPROVED' and not req.item.is_closed %}
+            <hr>
+            <a href="{% url 'recovery:deliver_request' req.pk %}" class="btn btn-success w-100">
+                <i class="bi bi-box2-heart me-1"></i>Registrar entrega física
+            </a>
+            {% endif %}
+        </div>
+        {% endif %}
+
+        <!-- Historial de cambios de estado -->
+        <div class="el-card p-4">
+            <h3 class="h6 fw-bold mb-3">Historial de estados</h3>
+            {% for h in req.history.all %}
+            <div class="timeline-item">
+                <span class="timeline-dot"></span>
+                <div class="small fw-bold">{{ h.get_previous_display }} → {{ h.get_new_display }}</div>
+                <div class="small text-muted">{{ h.comment }}</div>
+                <small class="text-secondary" style="font-size: 0.74rem;">
+                    {{ h.changed_by.display_name|default:"Sistema" }} · {{ h.created_at|date:"d/m/Y H:i" }}
+                </small>
+            </div>
+            {% empty %}
+            <p class="text-muted small mb-0">Sin movimientos registrados.</p>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+{% endblock %}

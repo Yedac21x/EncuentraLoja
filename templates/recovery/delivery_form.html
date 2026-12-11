@@ -1,0 +1,50 @@
+{% extends "dashboard_base.html" %}
+{% block title %}Registrar Entrega — EncuentraLoja{% endblock %}
+{% block page_heading %}Registro Oficial de Entrega{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-7">
+        <div class="el-card p-4 p-md-5">
+            <div class="alert alert-primary small mb-4">
+                <strong>Objeto:</strong> {{ item.title }} ({{ item.get_publication_type_display }})
+                {% if linked_request %}
+                <br><strong>Solicitud asociada:</strong> #{{ linked_request.pk }} — {{ linked_request.requester.display_name }}
+                {% endif %}
+            </div>
+
+            <form method="post" novalidate>
+                {% csrf_token %}
+                <div class="mb-3">
+                    <label class="form-label small fw-semibold">{{ form.recipient_name.label }}</label>
+                    {{ form.recipient_name }}
+                    {% for e in form.recipient_name.errors %}<div class="text-danger small mt-1">{{ e }}</div>{% endfor %}
+                </div>
+                <div class="row g-3 mb-3">
+                    <div class="col-md-6">
+                        <label class="form-label small fw-semibold">{{ form.recipient_document.label }}</label>
+                        {{ form.recipient_document }}
+                        {% for e in form.recipient_document.errors %}<div class="text-danger small mt-1">{{ e }}</div>{% endfor %}
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label small fw-semibold">{{ form.final_status.label }}</label>
+                        {{ form.final_status }}
+                        {% for e in form.final_status.errors %}<div class="text-danger small mt-1">{{ e }}</div>{% endfor %}
+                    </div>
+                </div>
+                <div class="mb-4">
+                    <label class="form-label small fw-semibold">{{ form.notes.label }}</label>
+                    {{ form.notes }}
+                    {% for e in form.notes.errors %}<div class="text-danger small mt-1">{{ e }}</div>{% endfor %}
+                </div>
+                <div class="d-flex gap-2">
+                    <button type="submit" class="btn btn-success btn-lg">
+                        <i class="bi bi-check2-all me-1"></i>Confirmar entrega oficial
+                    </button>
+                    <a href="{% url 'items:detail' item.pk %}" class="btn btn-outline-secondary btn-lg">Cancelar</a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

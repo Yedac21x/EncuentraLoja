@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" fill="none">
+  <defs>
+    <linearGradient id="elGrad" x1="8" y1="6" x2="56" y2="58" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#0A192F"/>
+      <stop offset="55%" stop-color="#1D63FF"/>
+      <stop offset="100%" stop-color="#38BDF8"/>
+    </linearGradient>
+    <linearGradient id="elRing" x1="18" y1="18" x2="44" y2="44" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFFFFF"/>
+      <stop offset="100%" stop-color="#BAE6FD"/>
+    </linearGradient>
+  </defs>
+  <rect x="4" y="4" width="56" height="56" rx="16" fill="url(#elGrad)"/>
+  <!-- Pin de ubicación institucional -->
+  <path d="M32 13C23.7 13 17 19.7 17 28C17 38.5 32 51 32 51C32 51 47 38.5 47 28C47 19.7 40.3 13 32 13Z" fill="rgba(255,255,255,0.16)" stroke="#38BDF8" stroke-width="2"/>
+  <!-- Lupa de búsqueda -->
+  <circle cx="30" cy="27" r="8.5" stroke="url(#elRing)" stroke-width="3.2"/>
+  <path d="M36.5 33.5L43 40" stroke="#FFFFFF" stroke-width="3.6" stroke-linecap="round"/>
+  <!-- Destello central -->
+  <circle cx="30" cy="27" r="2.6" fill="#38BDF8"/>
+</svg>

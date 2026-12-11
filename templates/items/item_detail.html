@@ -1,0 +1,197 @@
+{% extends "base.html" %}
+{% block title %}{{ item.title }} — EncuentraLoja{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <nav aria-label="breadcrumb" class="mb-3">
+        <ol class="breadcrumb small">
+            <li class="breadcrumb-item"><a href="{% url 'dashboard:home' %}">Inicio</a></li>
+            <li class="breadcrumb-item"><a href="{% url 'items:list' %}">Publicaciones</a></li>
+            <li class="breadcrumb-item active">{{ item.title|truncatechars:36 }}</li>
+        </ol>
+    </nav>
+
+    <div class="row g-4">
+        <!-- Columna izquierda: Galería e info -->
+        <div class="col-lg-7">
+            <div class="el-card overflow-hidden mb-4">
+                <div class="bg-light text-center" style="max-height: 440px; overflow: hidden;">
+                    {% if item.photo %}
+                    <img src="{{ item.photo.url }}" alt="{{ item.title }}" class="img-fluid w-100" style="max-height: 440px; object-fit: cover;">
+                    {% else %}
+                    <div class="py-5 text-muted">
+                        <i class="bi {{ item.category.icon|default:'bi-box-seam' }} display-1 text-primary opacity-50"></i>
+                        <p class="mt-2 mb-0 small">Sin fotografía principal adjunta</p>
+                    </div>
+                    {% endif %}
+                </div>
+
+                {% if item.photos.exists %}
+                <div class="p-3 bg-white border-top">
+                    <div class="small fw-semibold text-muted mb-2">Fotografías adicionales</div>
+                    <div class="row g-2">
+                        {% for extra in item.photos.all %}
+                        <div class="col-4 col-md-3">
+                            <a href="{{ extra.image.url }}" target="_blank" rel="noopener">
+                                <img src="{{ extra.image.url }}" alt="{{ item.title }}" class="img-fluid rounded border" style="height: 85px; width: 100%; object-fit: cover;">
+                            </a>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+                {% endif %}
+            </div>
+
+            <div class="el-card p-4">
+                <h2 class="h5 fw-bold mb-3">Descripción del objeto</h2>
+                <p class="mb-0" style="white-space: pre-line;">{{ item.description }}</p>
+            </div>
+        </div>
+
+        <!-- Columna derecha: Detalles y acciones -->
+        <div class="col-lg-5">
+            <div class="el-card p-4 mb-4">
+                <div class="d-flex flex-wrap gap-2 mb-3">
+                    <span class="badge rounded-pill px-3 py-2 {% if item.publication_type == 'LOST' %}badge-type-lost{% else %}badge-type-found{% endif %}">
+                        {{ item.get_publication_type_display }}
+                    </span>
+                    <span class="badge {{ item.status_badge_class }} rounded-pill px-3 py-2">
+                        {{ item.get_status_display }}
+                    </span>
+                    {% if item.is_verified %}
+                    <span class="badge bg-primary rounded-pill px-3 py-2">
+                        <i class="bi bi-patch-check-fill me-1"></i>Verificado por personal
+                    </span>
+                    {% endif %}
+                </div>
+
+                <h1 class="h4 fw-bold mb-3">{{ item.title }}</h1>
+
+                <ul class="list-unstyled d-grid gap-2 small mb-4">
+                    <li><i class="bi bi-tag text-primary me-2"></i><strong>Categoría:</strong> {{ item.category.name }}</li>
+                    <li><i class="bi bi-geo-alt text-primary me-2"></i><strong>Lugar:</strong> {{ item.location }}</li>
+                    <li><i class="bi bi-calendar-event text-primary me-2"></i><strong>Fecha del incidente:</strong> {{ item.incident_date|date:"d/m/Y" }}</li>
+                    <li><i class="bi bi-clock text-primary me-2"></i><strong>Publicado el:</strong> {{ item.created_at|date:"d/m/Y H:i" }}</li>
+                    <li><i class="bi bi-person text-primary me-2"></i><strong>Publicado por:</strong> {{ item.author.display_name }} ({{ item.author.get_role_display }})</li>
+                    <li><i class="bi bi-telephone text-primary me-2"></i><strong>Contacto:</strong> {{ item.contact_info }}</li>
+                </ul>
+
+                <!-- Acciones para el usuario -->
+                <div class="d-grid gap-2">
+                    {% if not user.is_authenticated %}
+                        <a href="{% url 'accounts:login' %}?next={{ request.path }}" class="btn btn-electric">
+                            <i class="bi bi-box-arrow-in-right me-1"></i>Inicia sesión para solicitar o reportar
+                        </a>
+                    {% else %}
+                        {% if existing_request %}
+                        <a href="{% url 'recovery:detail' existing_request.pk %}" class="btn btn-info text-white">
+                            <i class="bi bi-clipboard-check me-1"></i>Ver mi solicitud ({{ existing_request.get_status_display }})
+                        </a>
+                        {% elif can_request_recovery %}
+                        <a href="{% url 'recovery:create' item.pk %}" class="btn btn-electric btn-lg">
+                            <i class="bi bi-hand-index-thumb me-1"></i>Solicitar recuperación
+                        </a>
+                        {% endif %}
+
+                        {% if can_report_found %}
+                        <a href="{% url 'items:report_found' item.pk %}" class="btn btn-success btn-lg">
+                            <i class="bi bi-geo-alt-fill me-1"></i>Reportar que lo encontré
+                        </a>
+                        {% endif %}
+
+                        {% if can_edit %}
+                        <div class="d-flex gap-2 mt-2">
+                            <a href="{% url 'items:edit' item.pk %}" class="btn btn-outline-primary flex-grow-1">
+                                <i class="bi bi-pencil-square me-1"></i>Editar
+                            </a>
+                            <a href="{% url 'items:delete' item.pk %}" class="btn btn-outline-danger flex-grow-1">
+                                <i class="bi bi-trash me-1"></i>Eliminar
+                            </a>
+                        </div>
+                        {% endif %}
+                    {% endif %}
+                </div>
+            </div>
+
+            {% if can_manage_staff %}
+            <!-- Panel operativo para Personal Institucional y Administrador -->
+            <div class="el-card p-4 border-primary border-opacity-25">
+                <h3 class="h6 fw-bold mb-3 text-primary">
+                    <i class="bi bi-shield-check me-1"></i>Gestión Institucional
+                </h3>
+
+                {% if not item.is_verified %}
+                <form method="post" action="{% url 'items:verify' item.pk %}" class="mb-3">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-outline-success btn-sm w-100">
+                        <i class="bi bi-patch-check me-1"></i>Verificar objeto
+                    </button>
+                </form>
+                {% endif %}
+
+                <form method="post" action="{% url 'items:change_status' item.pk %}" class="mb-3">
+                    {% csrf_token %}
+                    <label class="form-label small fw-semibold">Actualizar estado</label>
+                    <div class="input-group input-group-sm">
+                        <select name="status" class="form-select">
+                            {% for val, label in status_choices %}
+                            <option value="{{ val }}" {% if item.status == val %}selected{% endif %}>{{ label }}</option>
+                            {% endfor %}
+                        </select>
+                        <button type="submit" class="btn btn-primary">Guardar</button>
+                    </div>
+                </form>
+
+                {% if not item.is_closed %}
+                <a href="{% url 'recovery:deliver_item' item.pk %}" class="btn btn-electric btn-sm w-100">
+                    <i class="bi bi-box2-heart me-1"></i>Registrar entrega oficial
+                </a>
+                {% endif %}
+            </div>
+            {% endif %}
+        </div>
+    </div>
+
+    {% if found_reports or recovery_requests %}
+    <div class="row g-4 mt-2">
+        {% if found_reports %}
+        <div class="col-lg-6">
+            <div class="el-card p-4">
+                <h3 class="h6 fw-bold mb-3">Reportes de hallazgo recibidos ({{ found_reports.count }})</h3>
+                {% for rep in found_reports %}
+                <div class="p-3 rounded-3 bg-light mb-2">
+                    <div class="d-flex justify-content-between small fw-bold">
+                        <span>{{ rep.reporter.display_name }}</span>
+                        <span class="text-muted">{{ rep.found_date|date:"d/m/Y" }}</span>
+                    </div>
+                    <div class="small text-muted mb-1"><i class="bi bi-geo-alt me-1"></i>{{ rep.found_location }} · Contacto: {{ rep.contact_info }}</div>
+                    <p class="small mb-0">{{ rep.message }}</p>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+        {% endif %}
+
+        {% if recovery_requests %}
+        <div class="col-lg-6">
+            <div class="el-card p-4">
+                <h3 class="h6 fw-bold mb-3">Solicitudes de recuperación ({{ recovery_requests.count }})</h3>
+                {% for req in recovery_requests %}
+                <div class="d-flex justify-content-between align-items-center p-3 rounded-3 bg-light mb-2">
+                    <div>
+                        <div class="small fw-bold">{{ req.requester.display_name }}</div>
+                        <small class="text-muted">{{ req.created_at|date:"d/m/Y H:i" }}</small>
+                    </div>
+                    <div class="d-flex align-items-center gap-2">
+                        <span class="badge {{ req.status_badge_class }}">{{ req.get_status_display }}</span>
+                        <a href="{% url 'recovery:detail' req.pk %}" class="btn btn-sm btn-outline-primary">Revisar</a>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+        {% endif %}
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

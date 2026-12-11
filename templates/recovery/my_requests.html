@@ -1,0 +1,68 @@
+{% extends "dashboard_base.html" %}
+{% block title %}Mis Solicitudes — EncuentraLoja{% endblock %}
+{% block page_heading %}Mis Solicitudes y Reportes{% endblock %}
+
+{% block content %}
+<div class="el-card p-4 mb-4">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h2 class="h5 fw-bold mb-0">Mis solicitudes de recuperación</h2>
+        <a href="{% url 'items:list' %}?publication_type=FOUND" class="btn btn-sm btn-electric">Explorar encontrados</a>
+    </div>
+    <div class="table-responsive">
+        <table class="table table-hover align-middle small mb-0">
+            <thead class="table-light">
+                <tr>
+                    <th>Objeto</th>
+                    <th>Categoría</th>
+                    <th>Estado</th>
+                    <th>Fecha</th>
+                    <th class="text-end">Acción</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for req in recovery_requests %}
+                <tr>
+                    <td class="fw-semibold"><a href="{% url 'items:detail' req.item.pk %}" class="text-dark">{{ req.item.title }}</a></td>
+                    <td>{{ req.item.category.name }}</td>
+                    <td><span class="badge {{ req.status_badge_class }}">{{ req.get_status_display }}</span></td>
+                    <td>{{ req.created_at|date:"d/m/Y H:i" }}</td>
+                    <td class="text-end">
+                        <a href="{% url 'recovery:detail' req.pk %}" class="btn btn-sm btn-outline-primary">Ver estado e historial</a>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr><td colspan="5" class="text-center text-muted py-4">No has realizado solicitudes de recuperación todavía.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<div class="el-card p-4">
+    <h2 class="h5 fw-bold mb-3">Objetos que reportaste como encontrados</h2>
+    <div class="table-responsive">
+        <table class="table table-hover align-middle small mb-0">
+            <thead class="table-light">
+                <tr>
+                    <th>Objeto perdido</th>
+                    <th>Lugar del hallazgo</th>
+                    <th>Fecha</th>
+                    <th>Estado</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for rep in found_reports %}
+                <tr>
+                    <td class="fw-semibold"><a href="{% url 'items:detail' rep.item.pk %}" class="text-dark">{{ rep.item.title }}</a></td>
+                    <td>{{ rep.found_location }}</td>
+                    <td>{{ rep.found_date|date:"d/m/Y" }}</td>
+                    <td><span class="badge bg-info-subtle text-info-emphasis">{{ rep.get_status_display }}</span></td>
+                </tr>
+                {% empty %}
+                <tr><td colspan="4" class="text-center text-muted py-3">No has enviado reportes de hallazgo.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

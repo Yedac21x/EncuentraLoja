@@ -1,0 +1,234 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}EncuentraLoja — Sistema de Objetos Perdidos y Encontrados{% endblock %}
+
+{% block content %}
+<!-- Hero Principal -->
+<section class="el-hero">
+    <div class="container position-relative">
+        <div class="row align-items-center g-5">
+            <div class="col-lg-7">
+                <div class="el-hero-badge mb-3">
+                    <i class="bi bi-shield-check"></i>
+                    <span>Plataforma Institucional de Recuperación Segura</span>
+                </div>
+                <h1 class="el-hero-title mb-3">
+                    ¿Perdiste algo? ¡Estamos aquí para ayudarte!
+                </h1>
+                <p class="lead text-light opacity-75 mb-4">
+                    <strong>EncuentraLoja</strong> conecta a estudiantes y personal institucional para reportar objetos perdidos, registrar hallazgos verificados y gestionar devoluciones seguras con trazabilidad completa en todo el campus.
+                </p>
+                <div class="d-flex flex-wrap gap-3">
+                    <a href="{% url 'items:list' %}" class="btn btn-electric btn-lg px-4">
+                        <i class="bi bi-search me-2"></i>Explorar publicaciones
+                    </a>
+                    {% if user.is_authenticated %}
+                        <a href="{% url 'items:create' %}" class="btn btn-sky-outline btn-lg px-4">
+                            <i class="bi bi-plus-circle me-2"></i>Publicar objeto
+                        </a>
+                        <a href="{% url 'dashboard:role_redirect' %}" class="btn btn-outline-light btn-lg px-4">
+                            <i class="bi bi-speedometer2 me-2"></i>Ir a mi panel
+                        </a>
+                    {% else %}
+                        <a href="{% url 'accounts:login' %}" class="btn btn-sky-outline btn-lg px-4">
+                            <i class="bi bi-box-arrow-in-right me-2"></i>Iniciar sesión
+                        </a>
+                        <a href="{% url 'accounts:register' %}" class="btn btn-outline-light btn-lg px-4">
+                            <i class="bi bi-person-plus me-2"></i>Registrarse
+                        </a>
+                    {% endif %}
+                </div>
+            </div>
+
+            <div class="col-lg-5">
+                <div class="el-hero-card">
+                    <div class="d-flex align-items-center gap-3 mb-4">
+                        <img src="{% static 'img/logo-encuentraloja.svg' %}" alt="EncuentraLoja" width="52" height="52">
+                        <div>
+                            <h2 class="h5 fw-bold mb-0 text-white">Estado en tiempo real</h2>
+                            <small class="text-info">Actividad verificada en la base de datos</small>
+                        </div>
+                    </div>
+                    <div class="row g-3">
+                        <div class="col-6">
+                            <div class="p-3 rounded-4 bg-white bg-opacity-10 border border-white border-opacity-10">
+                                <div class="small text-info fw-semibold">Objetos perdidos</div>
+                                <div class="display-6 fw-bold text-white">{{ stats.lost_count }}</div>
+                            </div>
+                        </div>
+                        <div class="col-6">
+                            <div class="p-3 rounded-4 bg-white bg-opacity-10 border border-white border-opacity-10">
+                                <div class="small text-info fw-semibold">Objetos encontrados</div>
+                                <div class="display-6 fw-bold text-white">{{ stats.found_count }}</div>
+                            </div>
+                        </div>
+                        <div class="col-12">
+                            <div class="p-3 rounded-4 bg-primary bg-opacity-25 border border-info border-opacity-25 d-flex justify-content-between align-items-center">
+                                <div>
+                                    <div class="small text-info fw-semibold">Objetos recuperados y entregados</div>
+                                    <div class="h2 fw-bold text-white mb-0">{{ stats.recovered_count }}</div>
+                                </div>
+                                <i class="bi bi-box2-heart fs-1 text-info"></i>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Sección Estadísticas -->
+<section class="py-5 bg-white border-bottom">
+    <div class="container">
+        <div class="row g-4">
+            <div class="col-md-4">
+                <div class="stat-card">
+                    <div class="stat-icon stat-icon-danger">
+                        <i class="bi bi-exclamation-diamond"></i>
+                    </div>
+                    <div>
+                        <div class="h3 fw-bold mb-0">{{ stats.lost_count }}</div>
+                        <div class="text-muted small">Objetos reportados como perdidos</div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="stat-card">
+                    <div class="stat-icon stat-icon-electric">
+                        <i class="bi bi-geo-alt-fill"></i>
+                    </div>
+                    <div>
+                        <div class="h3 fw-bold mb-0">{{ stats.found_count }}</div>
+                        <div class="text-muted small">Objetos reportados como encontrados</div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="stat-card">
+                    <div class="stat-icon stat-icon-success">
+                        <i class="bi bi-patch-check-fill"></i>
+                    </div>
+                    <div>
+                        <div class="h3 fw-bold mb-0">{{ stats.recovered_count }}</div>
+                        <div class="text-muted small">Devoluciones y recuperaciones exitosas</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Objetos publicados recientemente -->
+<section class="py-5">
+    <div class="container">
+        <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-end mb-4 gap-3">
+            <div>
+                <span class="text-primary fw-bold text-uppercase small">Actualizaciones del campus</span>
+                <h2 class="h3 fw-bold mb-1">Objetos publicados recientemente</h2>
+                <p class="text-muted mb-0">Revisa los últimos reportes ingresados por estudiantes y personal institucional.</p>
+            </div>
+            <a href="{% url 'items:list' %}" class="btn btn-outline-primary">
+                Ver todas las publicaciones <i class="bi bi-arrow-right ms-1"></i>
+            </a>
+        </div>
+
+        {% if recent_items %}
+        <div class="row g-4">
+            {% for item in recent_items %}
+            <div class="col-sm-6 col-lg-4">
+                {% include "partials/item_card.html" with item=item %}
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div class="el-card p-5 text-center">
+            <i class="bi bi-inbox fs-1 text-primary opacity-50 mb-3 d-block"></i>
+            <h3 class="h5 fw-bold">Aún no hay publicaciones registradas</h3>
+            <p class="text-muted mb-3">Sé el primero en publicar un objeto perdido o encontrado en la institución.</p>
+            {% if user.is_authenticated %}
+                <a href="{% url 'items:create' %}" class="btn btn-electric">Publicar primer objeto</a>
+            {% else %}
+                <a href="{% url 'accounts:register' %}" class="btn btn-electric">Crear cuenta y publicar</a>
+            {% endif %}
+        </div>
+        {% endif %}
+    </div>
+</section>
+
+<!-- Cómo funciona el sistema -->
+<section id="como-funciona" class="py-5 bg-white border-top border-bottom">
+    <div class="container">
+        <div class="text-center mx-auto mb-5" style="max-width: 680px;">
+            <span class="text-primary fw-bold text-uppercase small">Proceso transparente</span>
+            <h2 class="h3 fw-bold mt-1">¿Cómo funciona EncuentraLoja?</h2>
+            <p class="text-muted">Cuatro pasos claros para reportar, verificar y entregar pertenencias de forma segura.</p>
+        </div>
+
+        <div class="row g-4">
+            <div class="col-md-6 col-lg-3">
+                <div class="el-card p-4 h-100 text-center">
+                    <div class="stat-icon stat-icon-electric mx-auto mb-3">
+                        <i class="bi bi-camera"></i>
+                    </div>
+                    <h3 class="h6 fw-bold">1. Publica o busca</h3>
+                    <p class="text-muted small mb-0">Registra objetos perdidos o encontrados con fotografías, lugar exacto, fecha y categoría.</p>
+                </div>
+            </div>
+            <div class="col-md-6 col-lg-3">
+                <div class="el-card p-4 h-100 text-center">
+                    <div class="stat-icon stat-icon-sky mx-auto mb-3">
+                        <i class="bi bi-clipboard2-check"></i>
+                    </div>
+                    <h3 class="h6 fw-bold">2. Solicita recuperación</h3>
+                    <p class="text-muted small mb-0">Si reconoces tu pertenencia, envía una solicitud detallando características que prueben tu propiedad.</p>
+                </div>
+            </div>
+            <div class="col-md-6 col-lg-3">
+                <div class="el-card p-4 h-100 text-center">
+                    <div class="stat-icon stat-icon-warning mx-auto mb-3">
+                        <i class="bi bi-person-check"></i>
+                    </div>
+                    <h3 class="h6 fw-bold">3. Verificación institucional</h3>
+                    <p class="text-muted small mb-0">El personal autorizado revisa las pruebas, aprueba la solicitud y te notifica al instante.</p>
+                </div>
+            </div>
+            <div class="col-md-6 col-lg-3">
+                <div class="el-card p-4 h-100 text-center">
+                    <div class="stat-icon stat-icon-success mx-auto mb-3">
+                        <i class="bi bi-box2-heart"></i>
+                    </div>
+                    <h3 class="h6 fw-bold">4. Entrega registrada</h3>
+                    <p class="text-muted small mb-0">Al retirar el objeto, se registra el acta de entrega y su estado cambia a Entregado o Recuperado.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Categorías rápidas -->
+<section class="py-5">
+    <div class="container">
+        <div class="text-center mb-4">
+            <h2 class="h4 fw-bold">Explora por categoría</h2>
+            <p class="text-muted small">Filtra rápidamente según el tipo de objeto que buscas.</p>
+        </div>
+        <div class="row g-3">
+            {% for cat in categories %}
+            <div class="col-6 col-md-4 col-lg-3">
+                <a href="{% url 'items:list' %}?category={{ cat.pk }}" class="el-card el-card-hover p-3 d-flex align-items-center gap-3 text-dark h-100">
+                    <div class="stat-icon stat-icon-sky" style="width: 44px; height: 44px; font-size: 1.15rem;">
+                        <i class="bi {{ cat.icon }}"></i>
+                    </div>
+                    <div class="min-w-0">
+                        <div class="fw-semibold small text-truncate">{{ cat.name }}</div>
+                        <small class="text-muted">{{ cat.item_count }} publicaciones</small>
+                    </div>
+                </a>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+{% endblock %}

@@ -1,0 +1,110 @@
+{% extends "dashboard_base.html" %}
+{% block title %}{% if is_edit %}Editar Publicación{% else %}Publicar Objeto{% endif %} — EncuentraLoja{% endblock %}
+{% block page_heading %}{% if is_edit %}Editar Publicación{% else %}Publicar Objeto Perdido o Encontrado{% endif %}{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-9">
+        <div class="el-card p-4 p-md-5">
+            <h2 class="h5 fw-bold mb-1">
+                {% if is_edit %}Editar: {{ item.title }}{% else %}Nueva publicación de objeto{% endif %}
+            </h2>
+            <p class="text-muted small mb-4">Completa la información con el mayor detalle posible para facilitar su identificación y entrega.</p>
+
+            <form method="post" enctype="multipart/form-data" novalidate>
+                {% csrf_token %}
+                <div class="row g-3">
+                    <div class="col-md-8">
+                        <label class="form-label small fw-semibold" for="{{ form.title.id_for_label }}">{{ form.title.label }}</label>
+                        {{ form.title }}
+                        {% for e in form.title.errors %}<div class="text-danger small mt-1">{{ e }}</div>{% endfor %}
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label small fw-semibold" for="{{ form.publication_type.id_for_label }}">{{ form.publication_type.label }}</label>
+                        {{ form.publication_type }}
+                        {% for e in form.publication_type.errors %}<div class="text-danger small mt-1">{{ e }}</div>{% endfor %}
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label small fw-semibold" for="{{ form.category.id_for_label }}">{{ form.category.label }}</label>
+                        {{ form.category }}
+                        {% for e in form.category.errors %}<div class="text-danger small mt-1">{{ e }}</div>{% endfor %}
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label small fw-semibold" for="{{ form.incident_date.id_for_label }}">{{ form.incident_date.label }}</label>
+                        {{ form.incident_date }}
+                        {% for e in form.incident_date.errors %}<div class="text-danger small mt-1">{{ e }}</div>{% endfor %}
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label small fw-semibold" for="{{ form.location.id_for_label }}">{{ form.location.label }}</label>
+                        {{ form.location }}
+                        {% for e in form.location.errors %}<div class="text-danger small mt-1">{{ e }}</div>{% endfor %}
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label small fw-semibold" for="{{ form.contact_info.id_for_label }}">{{ form.contact_info.label }}</label>
+                        {{ form.contact_info }}
+                        {% for e in form.contact_info.errors %}<div class="text-danger small mt-1">{{ e }}</div>{% endfor %}
+                    </div>
+                    <div class="col-12">
+                        <label class="form-label small fw-semibold" for="{{ form.description.id_for_label }}">{{ form.description.label }}</label>
+                        {{ form.description }}
+                        {% for e in form.description.errors %}<div class="text-danger small mt-1">{{ e }}</div>{% endfor %}
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label small fw-semibold" for="id_photo">{{ form.photo.label }}</label>
+                        {{ form.photo }}
+                        <div class="form-text small">Formatos JPG, PNG o WEBP (máximo 5 MB).</div>
+                        {% for e in form.photo.errors %}<div class="text-danger small mt-1">{{ e }}</div>{% endfor %}
+                        <div id="photoPreviewContainer" class="mt-2 {% if not item or not item.photo %}d-none{% endif %}">
+                            <img id="photoPreviewImg" src="{% if item and item.photo %}{{ item.photo.url }}{% endif %}" alt="Vista previa" class="img-thumbnail" style="max-height: 150px;">
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label small fw-semibold" for="{{ form.extra_photos.id_for_label }}">{{ form.extra_photos.label }}</label>
+                        {{ form.extra_photos }}
+                        <div class="form-text small">Puedes seleccionar varias fotos adicionales.</div>
+                        {% for e in form.extra_photos.errors %}<div class="text-danger small mt-1">{{ e }}</div>{% endfor %}
+                    </div>
+
+                    {% if form.status %}
+                    <div class="col-md-6">
+                        <label class="form-label small fw-semibold">{{ form.status.label }}</label>
+                        {{ form.status }}
+                    </div>
+                    <div class="col-md-6 d-flex align-items-center">
+                        <div class="form-check mt-4">
+                            {{ form.is_verified }}
+                            <label class="form-check-label small fw-semibold">{{ form.is_verified.label }}</label>
+                        </div>
+                    </div>
+                    {% endif %}
+                </div>
+
+                <div class="d-flex gap-2 mt-4">
+                    <button type="submit" class="btn btn-electric btn-lg">
+                        <i class="bi bi-check2-circle me-1"></i>{% if is_edit %}Guardar cambios{% else %}Publicar ahora{% endif %}
+                    </button>
+                    <a href="{% if is_edit %}{% url 'items:detail' item.pk %}{% else %}{% url 'items:list' %}{% endif %}" class="btn btn-outline-secondary btn-lg">Cancelar</a>
+                </div>
+            </form>
+
+            {% if is_edit and item.photos.exists %}
+            <hr class="my-4">
+            <h3 class="h6 fw-bold mb-3">Fotografías adicionales actuales</h3>
+            <div class="row g-3">
+                {% for extra in item.photos.all %}
+                <div class="col-6 col-md-3">
+                    <div class="border rounded p-2 text-center bg-light">
+                        <img src="{{ extra.image.url }}" alt="Extra" class="img-fluid rounded mb-2" style="height: 90px; width: 100%; object-fit: cover;">
+                        <form method="post" action="{% url 'items:photo_delete' extra.pk %}">
+                            {% csrf_token %}
+                            <button type="submit" class="btn btn-sm btn-outline-danger w-100">Quitar</button>
+                        </form>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

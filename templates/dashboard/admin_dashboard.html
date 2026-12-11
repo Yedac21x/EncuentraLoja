@@ -1,0 +1,319 @@
+{% extends "dashboard_base.html" %}
+{% block title %}Dashboard Administrador — EncuentraLoja{% endblock %}
+{% block page_heading %}Panel Administrativo{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+    <div>
+        <h2 class="h4 fw-bold mb-1">Bienvenido, {{ user.display_name }}</h2>
+        <p class="text-muted small mb-0">Supervisión general, estadísticas, usuarios, categorías y solicitudes de EncuentraLoja.</p>
+    </div>
+    <div class="d-flex flex-wrap gap-2">
+        <a href="{% url 'accounts:admin_user_create' %}" class="btn btn-electric btn-sm">
+            <i class="bi bi-person-plus me-1"></i>Crear usuario
+        </a>
+        <a href="{% url 'items:category_create' %}" class="btn btn-outline-primary btn-sm">
+            <i class="bi bi-tag me-1"></i>Nueva categoría
+        </a>
+        <a href="{% url 'dashboard:admin_reports' %}?export=csv" class="btn btn-outline-success btn-sm">
+            <i class="bi bi-file-earmark-spreadsheet me-1"></i>Exportar CSV
+        </a>
+    </div>
+</div>
+
+<!-- Tarjetas estadísticas -->
+<div class="row g-3 mb-4">
+    <div class="col-sm-6 col-xl-2">
+        <div class="stat-card h-100">
+            <div class="stat-icon stat-icon-navy"><i class="bi bi-people-fill"></i></div>
+            <div>
+                <div class="h4 fw-bold mb-0">{{ stats.total_users }}</div>
+                <small class="text-muted">Usuarios</small>
+            </div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-xl-2">
+        <div class="stat-card h-100">
+            <div class="stat-icon stat-icon-electric"><i class="bi bi-collection-fill"></i></div>
+            <div>
+                <div class="h4 fw-bold mb-0">{{ stats.total_items }}</div>
+                <small class="text-muted">Publicaciones</small>
+            </div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-xl-2">
+        <div class="stat-card h-100">
+            <div class="stat-icon stat-icon-danger"><i class="bi bi-search"></i></div>
+            <div>
+                <div class="h4 fw-bold mb-0">{{ stats.lost_items }}</div>
+                <small class="text-muted">Perdidos</small>
+            </div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-xl-2">
+        <div class="stat-card h-100">
+            <div class="stat-icon stat-icon-sky"><i class="bi bi-geo-alt-fill"></i></div>
+            <div>
+                <div class="h4 fw-bold mb-0">{{ stats.found_items }}</div>
+                <small class="text-muted">Encontrados</small>
+            </div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-xl-2">
+        <div class="stat-card h-100">
+            <div class="stat-icon stat-icon-success"><i class="bi bi-patch-check-fill"></i></div>
+            <div>
+                <div class="h4 fw-bold mb-0">{{ stats.recovered_items }}</div>
+                <small class="text-muted">Recuperados</small>
+            </div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-xl-2">
+        <div class="stat-card h-100">
+            <div class="stat-icon stat-icon-warning"><i class="bi bi-hourglass-split"></i></div>
+            <div>
+                <div class="h4 fw-bold mb-0">{{ stats.pending_requests }}</div>
+                <small class="text-muted">Solicitudes pend.</small>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Gráficos estadísticos -->
+<div class="row g-4 mb-4">
+    <div class="col-lg-7">
+        <div class="el-card p-4 h-100">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h3 class="h6 fw-bold mb-0">Publicaciones por categoría</h3>
+                <a href="{% url 'items:category_list' %}" class="small text-primary">Gestionar categorías</a>
+            </div>
+            <div style="height: 260px;">
+                <canvas id="categoryChart"></canvas>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-5">
+        <div class="el-card p-4 h-100">
+            <h3 class="h6 fw-bold mb-3">Resumen de objetos</h3>
+            <div style="height: 260px;">
+                <canvas id="statusChart"></canvas>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Accesos rápidos -->
+<div class="el-card p-3 mb-4">
+    <div class="d-flex flex-wrap align-items-center justify-content-between gap-2">
+        <span class="fw-bold small text-muted text-uppercase px-2">Accesos rápidos</span>
+        <div class="d-flex flex-wrap gap-2">
+            <a href="{% url 'accounts:admin_user_list' %}" class="btn btn-light btn-sm border"><i class="bi bi-people me-1"></i>Ver usuarios</a>
+            <a href="{% url 'items:list' %}" class="btn btn-light btn-sm border"><i class="bi bi-grid me-1"></i>Todas las publicaciones</a>
+            <a href="{% url 'recovery:staff_list' %}" class="btn btn-light btn-sm border"><i class="bi bi-inboxes me-1"></i>Gestionar solicitudes</a>
+            <a href="{% url 'recovery:delivery_history' %}" class="btn btn-light btn-sm border"><i class="bi bi-box2-heart me-1"></i>Entregas</a>
+            <a href="{% url 'dashboard:admin_reports' %}" class="btn btn-light btn-sm border"><i class="bi bi-bar-chart me-1"></i>Reportes</a>
+            <a href="{% url 'dashboard:admin_activity' %}" class="btn btn-light btn-sm border"><i class="bi bi-activity me-1"></i>Actividad</a>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4 mb-4">
+    <!-- Solicitudes pendientes -->
+    <div class="col-lg-6">
+        <div class="el-card p-4 h-100">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h3 class="h6 fw-bold mb-0">Solicitudes pendientes</h3>
+                <a href="{% url 'recovery:staff_list' %}?status=PENDING" class="small text-primary">Ver todas</a>
+            </div>
+            <div class="table-responsive">
+                <table class="table table-hover align-middle small mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Objeto</th>
+                            <th>Solicitante</th>
+                            <th>Fecha</th>
+                            <th></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for req in pending_requests %}
+                        <tr>
+                            <td class="fw-semibold">{{ req.item.title|truncatechars:26 }}</td>
+                            <td>{{ req.requester.display_name }}</td>
+                            <td>{{ req.created_at|date:"d/m/Y" }}</td>
+                            <td class="text-end">
+                                <a href="{% url 'recovery:detail' req.pk %}" class="btn btn-sm btn-outline-primary">Revisar</a>
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr><td colspan="4" class="text-center text-muted py-3">No hay solicitudes pendientes.</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- Usuarios recientes -->
+    <div class="col-lg-6">
+        <div class="el-card p-4 h-100">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h3 class="h6 fw-bold mb-0">Usuarios registrados</h3>
+                <a href="{% url 'accounts:admin_user_list' %}" class="small text-primary">Administrar</a>
+            </div>
+            <div class="table-responsive">
+                <table class="table table-hover align-middle small mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Usuario</th>
+                            <th>Rol</th>
+                            <th>Estado</th>
+                            <th></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for u in recent_users %}
+                        <tr>
+                            <td>
+                                <div class="fw-semibold">{{ u.display_name }}</div>
+                                <small class="text-muted">{{ u.email }}</small>
+                            </td>
+                            <td><span class="badge bg-primary-subtle text-primary">{{ u.get_role_display }}</span></td>
+                            <td>
+                                {% if u.is_active %}
+                                    <span class="badge bg-success-subtle text-success">Activo</span>
+                                {% else %}
+                                    <span class="badge bg-danger-subtle text-danger">Inactivo</span>
+                                {% endif %}
+                            </td>
+                            <td class="text-end">
+                                <a href="{% url 'accounts:admin_user_edit' u.pk %}" class="btn btn-sm btn-light border">Editar</a>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Tabla de publicaciones recientes y actividad -->
+<div class="row g-4">
+    <div class="col-lg-7">
+        <div class="el-card p-4 h-100">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h3 class="h6 fw-bold mb-0">Publicaciones recientes</h3>
+                <a href="{% url 'items:list' %}" class="small text-primary">Explorar todas</a>
+            </div>
+            <div class="table-responsive">
+                <table class="table table-hover align-middle small mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Objeto</th>
+                            <th>Tipo</th>
+                            <th>Estado</th>
+                            <th>Autor</th>
+                            <th></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for item in recent_items %}
+                        <tr>
+                            <td class="fw-semibold">{{ item.title|truncatechars:28 }}</td>
+                            <td>
+                                <span class="badge {% if item.publication_type == 'LOST' %}badge-type-lost{% else %}badge-type-found{% endif %}">
+                                    {{ item.get_publication_type_display }}
+                                </span>
+                            </td>
+                            <td><span class="badge {{ item.status_badge_class }}">{{ item.get_status_display }}</span></td>
+                            <td>{{ item.author.display_name }}</td>
+                            <td class="text-end">
+                                <a href="{% url 'items:detail' item.pk %}" class="btn btn-sm btn-light border">Ver</a>
+                                <a href="{% url 'items:edit' item.pk %}" class="btn btn-sm btn-outline-primary">Editar</a>
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr><td colspan="5" class="text-center text-muted py-3">Sin publicaciones registradas.</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-5">
+        <div class="el-card p-4 h-100">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h3 class="h6 fw-bold mb-0">Actividad del sistema</h3>
+                <a href="{% url 'dashboard:admin_activity' %}" class="small text-primary">Historial completo</a>
+            </div>
+            {% for log in recent_activities %}
+            <div class="timeline-item">
+                <span class="timeline-dot"></span>
+                <div class="small fw-semibold">{{ log.action }}</div>
+                <div class="small text-muted">{{ log.detail }}</div>
+                <small class="text-secondary" style="font-size: 0.74rem;">
+                    {{ log.actor.display_name|default:"Sistema" }} · {{ log.created_at|date:"d/m/Y H:i" }}
+                </small>
+            </div>
+            {% empty %}
+            <p class="text-muted small mb-0">Aún no hay actividad registrada.</p>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+
+{{ category_chart_data|json_script:"category-chart-data" }}
+{{ status_chart_data|json_script:"status-chart-data" }}
+{% endblock %}
+
+{% block extra_js %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+    const catDataEl = document.getElementById("category-chart-data");
+    const statusDataEl = document.getElementById("status-chart-data");
+    if (catDataEl && window.Chart) {
+        const catData = JSON.parse(catDataEl.textContent);
+        new Chart(document.getElementById("categoryChart"), {
+            type: "bar",
+            data: {
+                labels: catData.labels,
+                datasets: [{
+                    label: "Objetos",
+                    data: catData.counts,
+                    backgroundColor: "#1d63ff",
+                    borderRadius: 8
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: { legend: { display: false } },
+                scales: { y: { beginAtZero: true, ticks: { precision: 0 } } }
+            }
+        });
+    }
+    if (statusDataEl && window.Chart) {
+        const statusData = JSON.parse(statusDataEl.textContent);
+        new Chart(document.getElementById("statusChart"), {
+            type: "doughnut",
+            data: {
+                labels: statusData.labels,
+                datasets: [{
+                    data: statusData.counts,
+                    backgroundColor: ["#ef4444", "#1d63ff", "#16a34a"],
+                    borderWidth: 0
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: { legend: { position: "bottom" } }
+            }
+        });
+    }
+});
+</script>
+{% endblock %}

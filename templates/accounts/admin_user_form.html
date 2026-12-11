@@ -1,0 +1,38 @@
+{% extends "dashboard_base.html" %}
+{% block title %}{% if is_edit %}Editar Usuario{% else %}Crear Usuario{% endif %} — EncuentraLoja{% endblock %}
+{% block page_heading %}{% if is_edit %}Editar Usuario{% else %}Nuevo Usuario{% endif %}{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <div class="el-card p-4">
+            <h2 class="h5 fw-bold mb-3">
+                {% if is_edit %}Editar cuenta: {{ target_user.username }}{% else %}Registrar nuevo usuario{% endif %}
+            </h2>
+            <form method="post" novalidate>
+                {% csrf_token %}
+                <div class="row g-3">
+                    {% for field in form %}
+                    <div class="col-md-6">
+                        {% if field.field.widget.input_type == 'checkbox' %}
+                        <div class="form-check mt-4">
+                            {{ field }}
+                            <label class="form-check-label fw-semibold small" for="{{ field.id_for_label }}">{{ field.label }}</label>
+                        </div>
+                        {% else %}
+                        <label class="form-label small fw-semibold" for="{{ field.id_for_label }}">{{ field.label }}</label>
+                        {{ field }}
+                        {% endif %}
+                        {% for error in field.errors %}<div class="text-danger small mt-1">{{ error }}</div>{% endfor %}
+                    </div>
+                    {% endfor %}
+                </div>
+                <div class="d-flex gap-2 mt-4">
+                    <button type="submit" class="btn btn-electric">Guardar usuario</button>
+                    <a href="{% url 'accounts:admin_user_list' %}" class="btn btn-outline-secondary">Cancelar</a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

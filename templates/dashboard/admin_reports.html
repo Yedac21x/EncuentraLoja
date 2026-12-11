@@ -1,0 +1,107 @@
+{% extends "dashboard_base.html" %}
+{% block title %}Reportes y Recuperados — EncuentraLoja{% endblock %}
+{% block page_heading %}Reportes del Sistema{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h2 class="h4 fw-bold mb-1">Reportes y Objetos Recuperados</h2>
+        <p class="text-muted small mb-0">Consulta el listado de objetos recuperados, reportes de hallazgo e historial completo de entregas.</p>
+    </div>
+    <a href="?export=csv" class="btn btn-success">
+        <i class="bi bi-download me-1"></i>Descargar CSV de objetos
+    </a>
+</div>
+
+<div class="row g-4 mb-4">
+    <div class="col-lg-6">
+        <div class="el-card p-4 h-100">
+            <h3 class="h6 fw-bold mb-3">Objetos recuperados y entregados ({{ recovered_items.count }})</h3>
+            <div class="table-responsive">
+                <table class="table table-hover align-middle small mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Objeto</th>
+                            <th>Categoría</th>
+                            <th>Estado</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for item in recovered_items %}
+                        <tr>
+                            <td><a href="{% url 'items:detail' item.pk %}" class="fw-semibold text-dark">{{ item.title }}</a></td>
+                            <td>{{ item.category.name }}</td>
+                            <td><span class="badge {{ item.status_badge_class }}">{{ item.get_status_display }}</span></td>
+                        </tr>
+                        {% empty %}
+                        <tr><td colspan="3" class="text-center text-muted py-3">Sin objetos recuperados aún.</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-6">
+        <div class="el-card p-4 h-100">
+            <h3 class="h6 fw-bold mb-3">Reportes de hallazgo ({{ found_reports.count }})</h3>
+            <div class="table-responsive">
+                <table class="table table-hover align-middle small mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Objeto perdido</th>
+                            <th>Reportante</th>
+                            <th>Lugar</th>
+                            <th>Estado</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for rep in found_reports %}
+                        <tr>
+                            <td><a href="{% url 'items:detail' rep.item.pk %}" class="fw-semibold text-dark">{{ rep.item.title }}</a></td>
+                            <td>{{ rep.reporter.display_name }}</td>
+                            <td>{{ rep.found_location|truncatechars:22 }}</td>
+                            <td><span class="badge bg-info-subtle text-info-emphasis">{{ rep.get_status_display }}</span></td>
+                        </tr>
+                        {% empty %}
+                        <tr><td colspan="4" class="text-center text-muted py-3">No existen reportes de hallazgo.</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="el-card p-4">
+    <h3 class="h6 fw-bold mb-3">Actas de entrega registradas ({{ deliveries.count }})</h3>
+    <div class="table-responsive">
+        <table class="table table-hover align-middle small mb-0">
+            <thead class="table-light">
+                <tr>
+                    <th>Objeto</th>
+                    <th>Receptor</th>
+                    <th>Documento</th>
+                    <th>Entregado por</th>
+                    <th>Estado</th>
+                    <th>Fecha</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for d in deliveries %}
+                <tr>
+                    <td class="fw-semibold">{{ d.item.title }}</td>
+                    <td>{{ d.recipient_name }}</td>
+                    <td>{{ d.recipient_document }}</td>
+                    <td>{{ d.delivered_by.display_name }}</td>
+                    <td><span class="badge bg-success">{{ d.get_final_status_display }}</span></td>
+                    <td>{{ d.delivered_at|date:"d/m/Y H:i" }}</td>
+                </tr>
+                {% empty %}
+                <tr><td colspan="6" class="text-center text-muted py-3">Sin entregas registradas.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}
