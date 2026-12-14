@@ -40,7 +40,7 @@ CSRF_TRUSTED_ORIGINS = [
     origin.strip()
     for origin in os.environ.get(
         "CSRF_TRUSTED_ORIGINS",
-        "https://abasthan.app",
+        "https://abasthan.app,https://abasthan.app",
     ).split(",")
     if origin.strip()
 ]
@@ -154,17 +154,23 @@ MESSAGE_TAGS = {
     message_constants.ERROR: "danger",
 }
 
-# Correo electrónico (consola en desarrollo, SMTP configurable en producción)
-EMAIL_BACKEND = os.environ.get(
-    "EMAIL_BACKEND",
-    "django.core.mail.backends.console.EmailBackend",
-)
-DEFAULT_FROM_EMAIL = os.environ.get("DEFAULT_FROM_EMAIL", "EncuentraLoja <no-reply@encuentraloja.edu.ec>")
-EMAIL_HOST = os.environ.get("EMAIL_HOST", "")
-EMAIL_PORT = int(os.environ.get("EMAIL_PORT", "587"))
+# Correo electrónico (SMTP Gmail en producción si existe EMAIL_HOST_USER; consola en local)
 EMAIL_HOST_USER = os.environ.get("EMAIL_HOST_USER", "")
 EMAIL_HOST_PASSWORD = os.environ.get("EMAIL_HOST_PASSWORD", "")
+
+EMAIL_BACKEND = os.environ.get(
+    "EMAIL_BACKEND",
+    "django.core.mail.backends.smtp.EmailBackend"
+    if EMAIL_HOST_USER
+    else "django.core.mail.backends.console.EmailBackend",
+)
+EMAIL_HOST = os.environ.get("EMAIL_HOST", "https://gmail.com")
+EMAIL_PORT = int(os.environ.get("EMAIL_PORT", "587"))
 EMAIL_USE_TLS = env_bool("EMAIL_USE_TLS", True)
+DEFAULT_FROM_EMAIL = os.environ.get(
+    "DEFAULT_FROM_EMAIL",
+    f"EncuentraLoja <{EMAIL_HOST_USER}>" if EMAIL_HOST_USER else "EncuentraLoja <no-reply@encuentraloja.edu.ec>",
+)
 
 # Seguridad HTTP y de sesiones
 SESSION_COOKIE_HTTPONLY = True
