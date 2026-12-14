@@ -5,6 +5,7 @@
 
 {% block content %}
 <!-- Hero Principal -->
+<!-- Hero Principal -->
 <section class="el-hero">
     <div class="container position-relative">
         <div class="row align-items-center g-5">
@@ -16,8 +17,11 @@
                 <h1 class="el-hero-title mb-3">
                     ¿Perdiste algo? ¡Estamos aquí para ayudarte!
                 </h1>
+                <p class="lead text-light opacity-75 mb-3">
+                    <strong>Necesidad social detectada:</strong> En Loja, el extravío de documentos, dispositivos y pertenencias en espacios educativos y comunitarios suele dispersarse en redes informales sin control, dificultando comprobar la propiedad y reduciendo las posibilidades de recuperación.
+                </p>
                 <p class="lead text-light opacity-75 mb-4">
-                    <strong>EncuentraLoja</strong> conecta a estudiantes y personal institucional para reportar objetos perdidos, registrar hallazgos verificados y gestionar devoluciones seguras con trazabilidad completa en todo el campus.
+                    <strong>¿Cómo lo soluciona EncuentraLoja?</strong> Centralizamos los reportes de objetos perdidos y encontrados en una plataforma web segura con autenticación de usuarios, evidencia fotográfica y validación de solicitudes para conectar de forma confiable a quien encuentra un objeto con su legítimo dueño.
                 </p>
                 <div class="d-flex flex-wrap gap-3">
                     <a href="{% url 'items:list' %}" class="btn btn-electric btn-lg px-4">
@@ -40,6 +44,7 @@
                     {% endif %}
                 </div>
             </div>
+
 
             <div class="col-lg-5">
                 <div class="el-hero-card">
