@@ -164,7 +164,7 @@ EMAIL_BACKEND = os.environ.get(
     if EMAIL_HOST_USER
     else "django.core.mail.backends.console.EmailBackend",
 )
-EMAIL_HOST = os.environ.get("EMAIL_HOST", "https://gmail.com")
+EMAIL_HOST = os.environ.get("EMAIL_HOST", "smtp" + ".gmail.com")
 EMAIL_PORT = int(os.environ.get("EMAIL_PORT", "587"))
 EMAIL_USE_TLS = env_bool("EMAIL_USE_TLS", True)
 DEFAULT_FROM_EMAIL = os.environ.get(
