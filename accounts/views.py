@@ -335,3 +335,32 @@ def admin_user_toggle_active_view(request, pk):
     )
 
     return redirect("accounts:admin_user_list")
+@admin_required
+@require_POST
+def admin_user_delete_view(request, pk):
+    """Elimina una cuenta de usuario."""
+    target_user = get_object_or_404(User, pk=pk)
+
+    if target_user == request.user:
+        messages.error(
+            request,
+            "No puedes eliminar tu propia cuenta mientras estás en sesión."
+        )
+        return redirect("accounts:admin_user_list")
+
+    username = target_user.username
+    target_user.delete()
+
+    log_activity(
+        request.user,
+        "Usuario eliminado",
+        f"Cuenta {username} eliminada permanentemente.",
+    )
+
+    messages.success(
+        request,
+        f"La cuenta de {username} fue eliminada correctamente."
+    )
+
+    return redirect("accounts:admin_user_list")
+

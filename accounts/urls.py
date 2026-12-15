@@ -53,4 +53,9 @@ urlpatterns = [
         views.admin_user_toggle_active_view,
         name="admin_user_toggle_active",
     ),
+    path(
+        "admin/usuarios/<int:pk>/eliminar/",
+        views.admin_user_delete_view,
+        name="admin_user_delete",
+    ),
 ]
